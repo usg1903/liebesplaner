@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bereit für ein Date? 💕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink-bg: #ffe1ea;
+  --pink-bg2: #ffd0e0;
+  --pink-deep: #ff8fab;
+  --pink-strong: #ff5d8f;
+  --cream: #fff8f9;
+  --plum: #5c2a3a;
+  --plum-soft: #8a5062;
+  --gold: #e8b4bc;
+  --white: #ffffff;
+  --shadow: 0 10px 30px rgba(255,93,143,0.25);
+  --radius: 22px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Quicksand',sans-serif;
+  color:var(--plum);
+  background:linear-gradient(160deg,var(--pink-bg) 0%,var(--pink-bg2) 100%);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+h1,h2,h3{font-family:'Playfair Display',serif;margin:0 0 .3em;}
+.screen{display:none;min-height:100vh;position:relative;padding:24px;animation:fadeIn .5s ease;}
+.screen.active{display:flex;flex-direction:column;align-items:center;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+/* TODO(animation): Seitenübergangs-Animation hier später ersetzen (transitionTo Funktion) */
+
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px;max-width:560px;width:100%;}
+.btn{
+  font-family:'Quicksand',sans-serif;font-weight:700;font-size:1rem;
+  border:none;border-radius:999px;padding:14px 30px;cursor:pointer;
+  background:var(--pink-strong);color:white;box-shadow:0 6px 16px rgba(255,93,143,.35);
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(255,93,143,.45);}
+.btn.secondary{background:var(--white);color:var(--pink-strong);border:2px solid var(--pink-strong);box-shadow:none;}
+.btn.ghost{background:transparent;color:var(--plum-soft);box-shadow:none;text-decoration:underline;}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+small.tr{display:block;color:var(--plum-soft);font-style:italic;font-size:.82em;margin-top:2px;}
+
+/* ---------- INTRO ---------- */
+#screen-intro{justify-content:center;text-align:center;overflow:hidden;}
+.falling{position:fixed;top:-10%;font-size:1.6rem;pointer-events:none;user-select:none;z-index:1;animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite;}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg);}}
+.intro-title{font-size:2rem;position:relative;z-index:5;max-width:620px;margin-bottom:8px;}
+.intro-sub{position:relative;z-index:5;color:var(--plum-soft);margin-bottom:36px;}
+.choice-row{position:relative;z-index:5;display:flex;gap:26px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:120px;}
+#btn-yes{position:relative;}
+#btn-no{position:fixed;transition:top .18s ease, left .18s ease;}
+
+/* ---------- GENERIC LAYOUT ---------- */
+.topbar{position:fixed;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:20;}
+.pill-btn{background:var(--white);border:2px solid var(--pink-deep);color:var(--pink-strong);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;font-family:'Quicksand',sans-serif;font-size:.85rem;box-shadow:var(--shadow);}
+.page-title{text-align:center;margin-top:60px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;width:100%;max-width:960px;}
+.tile{background:var(--white);border-radius:18px;padding:20px;box-shadow:var(--shadow);cursor:pointer;border:2px solid transparent;transition:.15s;text-align:left;}
+.tile:hover{border-color:var(--pink-deep);transform:translateY(-3px);}
+.tile.selected{border-color:var(--pink-strong);background:#fff0f4;}
+.tile h3{font-size:1.05rem;margin-bottom:4px;}
+.tile p{margin:0;color:var(--plum-soft);font-size:.88rem;}
+.accordion{width:100%;max-width:760px;}
+.acc-item{background:var(--white);border-radius:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(255,93,143,.15);overflow:hidden;}
+.acc-head{padding:16px 20px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 20px;}
+.acc-item.open .acc-body{max-height:600px;padding:0 20px 16px;}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #ffdbe6;cursor:pointer;}
+label.opt:last-child{border-bottom:none;}
+label.opt input{margin-top:4px;}
+.tray{position:fixed;bottom:0;left:0;right:0;background:var(--white);box-shadow:0 -8px 22px rgba(255,93,143,.25);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;z-index:30;}
+.tray span{color:var(--plum-soft);font-size:.9rem;}
+.top3{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0 26px;}
+.top3 button{background:var(--gold);color:var(--plum);border:none;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;font-family:'Quicksand';}
+
+/* datetime */
+.field-row{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0;}
+.field{flex:1;min-width:180px;}
+.field label{display:block;font-weight:700;margin-bottom:6px;}
+.field input{width:100%;padding:12px;border-radius:12px;border:2px solid var(--gold);font-family:'Quicksand';font-size:1rem;}
+
+/* table */
+table.summary{width:100%;border-collapse:collapse;background:var(--white);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);}
+table.summary th,table.summary td{padding:12px 16px;text-align:left;border-bottom:1px solid #ffe1ea;}
+table.summary th{background:var(--pink-deep);color:white;}
+
+.overlay{position:fixed;inset:0;background:rgba(92,42,58,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;}
+.overlay.active{display:flex;}
+.overlay .card{max-height:85vh;overflow:auto;}
+
+.lock-input{padding:12px;border-radius:12px;border:2px solid var(--gold);width:100%;font-family:'Quicksand';font-size:1rem;margin:12px 0;}
+
+/* admin */
+.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.admin-tabs button{background:var(--white);border:2px solid var(--pink-deep);border-radius:10px;padding:8px 14px;cursor:pointer;font-family:'Quicksand';font-weight:700;color:var(--plum-soft);}
+.admin-tabs button.active{background:var(--pink-strong);color:white;border-color:var(--pink-strong);}
+.admin-panel{width:100%;max-width:900px;}
+.list-row{display:flex;gap:10px;align-items:center;background:var(--white);border-radius:10px;padding:10px 14px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.list-row span{flex:1;}
+.list-row button{background:#ffd6de;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;}
+textarea,select{font-family:'Quicksand';padding:10px;border-radius:10px;border:2px solid var(--gold);width:100%;}
+
+/* game cards */
+.pill-btn.blink{background:var(--pink-strong);color:#fff;animation:blinkGlow 1.1s ease-in-out infinite;}
+@keyframes blinkGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,93,143,.55);}50%{box-shadow:0 0 0 10px rgba(255,93,143,0);}}
+
+/* bunny page transition */
+.bunny-transition{position:fixed;inset:0;z-index:500;pointer-events:none;overflow:hidden;}
+.bunny-wrap{position:absolute;top:50%;left:-160px;transform:translateY(-50%);}
+.bunny-wrap.phase-in{transition:left 1.1s cubic-bezier(.45,0,.55,1);left:42%;}
+.bunny-wrap.phase-out{transition:left 1.1s cubic-bezier(.45,0,.55,1);left:118%;}
+.bunny-img{width:120px;display:block;animation:bunnyhop .42s ease-in-out infinite alternate;transform-origin:bottom center;}
+.bunny-wrap.kissing .bunny-img{animation:none;transform:translateY(-8px) rotate(-8deg);}
+@keyframes bunnyhop{from{transform:translateY(0) rotate(-4deg);}to{transform:translateY(-20px) rotate(4deg);}}
+.kiss-emoji{position:absolute;top:6%;left:76%;font-size:1.7rem;opacity:0;transform:scale(.4);}
+.bunny-wrap.kissing .kiss-emoji{animation:kissFloat .8s ease-out forwards;}
+@keyframes kissFloat{0%{opacity:0;transform:scale(.4) translate(0,0);}30%{opacity:1;transform:scale(1.1) translate(8px,-12px);}100%{opacity:0;transform:scale(1.4) translate(70px,-60px);}}
+.heart-pop{position:absolute;top:50%;left:50%;width:64px;height:64px;transform:translate(-50%,-50%) scale(0);opacity:0;}
+.heart-pop.show{transition:transform .4s ease-out,opacity .4s ease-out;transform:translate(-50%,-50%) scale(1);opacity:1;}
+.heart-pop.grow{transition:transform 1.1s cubic-bezier(.45,0,.55,1),opacity 1.1s ease-in;transform:translate(-50%,-50%) scale(10);opacity:0;}
+
+.game-card{background:var(--white);border-radius:20px;padding:30px;max-width:560px;width:100%;box-shadow:var(--shadow);text-align:center;}
+.level-row{display:flex;gap:12px;justify-content:center;margin-bottom:20px;flex-wrap:wrap;}
+.level-row button{border-radius:12px;padding:12px 20px;border:none;cursor:pointer;font-weight:700;font-family:'Quicksand';}
+.lvl-leicht{background:#c8f5d4;color:#1c5c33;}
+.lvl-mittel{background:#ffe3a3;color:#7a4b00;}
+.lvl-feurig{background:#ffb3b3;color:#7a0000;}
+.dice-row{display:flex;gap:24px;justify-content:center;margin:20px 0;}
+.die{width:90px;height:90px;background:linear-gradient(145deg,#fff,#ffe1ea);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:var(--shadow);transition:transform .5s;}
+.die.rolling{animation:spin .5s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg) scale(1.1);}}
+.empty-note{color:var(--plum-soft);font-style:italic;padding:20px;background:#fff4f7;border-radius:12px;}
+footer.nav-back{margin-top:24px;}
+</style>
+</head>
+<body>
+
+<!-- ================= INTRO ================= -->
+<section id="screen-intro" class="screen active">
+  <div id="falling-container"></div>
+  <h1 class="intro-title">Bereit für ein neues Date oder eine neue Aktivität? 💐💗<br><small class="tr">(Bereit für ein neues Date? Türkçe: Yeni bir randevuya ya da aktiviteye hazır mısın?)</small></h1>
+  <p class="intro-sub">Wählt eine Option:</p>
+  <div class="choice-row">
+    <button class="btn" id="btn-yes" onclick="goDateTime()">Ja 💖</button>
+    <button class="btn secondary" id="btn-no">Nein</button>
+  </div>
+</section>
+
+<!-- ================= DATETIME ================= -->
+<section id="screen-datetime" class="screen">
+  <div class="card">
+    <h2>Wann habt ihr Zeit? <small class="tr">(Ne zaman müsaitsin?)</small></h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Datum <small class="tr">(Tarih)</small></label>
+        <input type="date" id="inp-date">
+      </div>
+      <div class="field">
+        <label>Uhrzeit <small class="tr">(Saat)</small></label>
+        <input type="time" id="inp-time">
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <button class="btn" onclick="goMainMenu()">Weiter →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MAIN MENU (page 3) ================= -->
+<section id="screen-menu" class="screen">
+  <div class="topbar">
+    <div style="display:flex;gap:10px;">
+      <button class="pill-btn" onclick="openPlus18Gate()">🔒 +18</button>
+      <button class="pill-btn blink" onclick="showScreen('screen-games-menu')">🎮 Paarspiele <small style="display:block;font-weight:400;">(Çift oyunları)</small></button>
+    </div>
+    <button class="pill-btn" onclick="openAdminGate()">⚙️ Admin</button>
+  </div>
+  <h2 class="page-title">Was möchtet ihr unternehmen? <br><small class="tr">(Ne yapmak istersin?)</small></h2>
+
+  <div class="top3">
+    <button onclick="openEmergency()">🚨 Notfall-Plan <small class="tr" style="display:block;">(Acil durum)</small></button>
+    <button onclick="doRandomPlan()">🎲 Zufalls-Plan <small class="tr" style="display:block;">(Rastgele)</small></button>
+    <button onclick="openAI()">🤖 KI-Vorschlag <small class="tr" style="display:block;">(AI)</small></button>
+  </div>
+
+  <div class="grid" id="main-category-grid"></div>
+
+  <div id="sub-area" style="width:100%;max-width:900px;margin-top:26px;"></div>
+
+  <div class="tray">
+    <span id="tray-text">Noch keine Auswahl getroffen.</span>
+    <button class="btn" id="btn-summary-next" disabled onclick="goSummary()">Weiter zur Übersicht → <small class="tr" style="display:block;font-weight:400;">(Özete git)</small></button>
+  </div>
+</section>
+
+<!-- ================= SUMMARY (page 4) ================= -->
+<section id="screen-summary" class="screen" style="padding-bottom:100px;">
+  <h2 class="page-title">Eure Auswahl <small class="tr" style="display:block;">(Seçimleriniz)</small></h2>
+  <div style="max-width:760px;width:100%;">
+    <p><strong>Termin:</strong> <span id="sum-datetime"></span></p>
+    <table class="summary">
+      <thead><tr><th>Kategorie <small class="tr" style="display:block;font-weight:400;">(Kategori)</small></th><th>Auswahl <small class="tr" style="display:block;font-weight:400;">(Seçim)</small></th></tr></thead>
+      <tbody id="sum-tbody"></tbody>
+    </table>
+    <div style="text-align:center;margin-top:24px;">
+      <button class="btn" onclick="confirmSummary()">Bestätigen ✔ <small style="display:block;font-weight:400;">(Onayla)</small></button>
+      <button class="btn ghost" onclick="goMainMenu()">Zurück &amp; ändern <small class="tr" style="display:block;">(Geri dön &amp; değiştir)</small></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL ================= -->
+<section id="screen-final" class="screen">
+  <div class="card" style="text-align:center;">
+    <h2>Seid bereit für das Date und einen großen Spaß! 💕🎉</h2>
+    <small class="tr">(Randevuya ve büyük bir eğlenceye hazır olun!)</small>
+    <p style="margin-top:20px;"><button class="btn secondary" onclick="restartAll()">Neuer Plan <small class="tr" style="display:block;">(Yeni plan)</small></button></p>
+  </div>
+</section>
+
+<!-- ================= +18 GATE ================= -->
+<div class="overlay" id="overlay-plus18-gate">
+  <div class="card" style="text-align:center;">
+    <h3>🔒 Nur für Erwachsene <small class="tr" style="display:block;">(Sadece yetişkinler için – şifre gerekli)</small></h3>
+    <input type="password" class="lock-input" id="plus18-pass" placeholder="Passwort">
+    <button class="btn" onclick="checkPlus18()">Öffnen</button>
+    <button class="btn ghost" onclick="closeOverlay('overlay-plus18-gate')">Abbrechen</button>
+    <p id="plus18-error" style="color:red;display:none;">Falsches Passwort.</p>
+  </div>
+</div>
+
+<!-- ================= ADMIN GATE ================= -->
+<div class="overlay" id="overlay-admin-gate">
+  <div class="card" style="text-align:center;">
+    <h3>⚙️ Admin-Login</h3>
+    <input type="text" class="lock-input" id="admin-user" placeholder="Benutzername">
+    <input type="password" class="lock-input" id="admin-pass" placeholder="Passwort">
+    <button class="btn" onclick="checkAdmin()">Anmelden</button>
+    <button class="btn ghost" onclick="closeOverlay('overlay-admin-gate')">Abbrechen</button>
+    <p id="admin-error" style="color:red;display:none;">Falscher Benutzername oder falsches Passwort.</p>
+  </div>
+</div>
+
+<!-- ================= EMERGENCY ================= -->
+<div class="overlay" id="overlay-emergency">
+  <div class="card">
+    <h3>🚨 Notfall-Plan <small class="tr" style="display:block;">(Acil durum planı)</small></h3>
+    <p>Wählt eine Stimmung:</p>
+    <div class="level-row">
+      <button class="btn secondary" onclick="generateEmergencyPlan('Romantisch')">Romantisch</button>
+      <button class="btn secondary" onclick="generateEmergencyPlan('Normal')">Normal</button>
+      <button class="btn secondary" onclick="generateEmergencyPlan('Allgemein')">Allgemein</button>
+    </div>
+    <div id="emergency-result"></div>
+    <button class="btn ghost" onclick="closeOverlay('overlay-emergency')">Schließen</button>
+  </div>
+</div>
+
+<!-- ================= RANDOM RESULT ================= -->
+<div class="overlay" id="overlay-random">
+  <div class="card">
+    <h3>🎲 Euer Zufalls-Plan <small class="tr" style="display:block;">(Rastgele planınız)</small></h3>
+    <div id="random-result"></div>
+    <div style="text-align:center;margin-top:16px;">
+      <button class="btn" onclick="acceptRandomPlan()">Übernehmen <small class="tr" style="display:block;font-weight:400;">(Kullan)</small></button>
+      <button class="btn ghost" onclick="closeOverlay('overlay-random')">Verwerfen <small class="tr" style="display:block;">(Vazgeç)</small></button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= AI ================= -->
+<div class="overlay" id="overlay-ai">
+  <div class="card">
+    <h3>🤖 KI-Assistent <small class="tr" style="display:block;">(Ekstra planlar için sohbet et)</small></h3>
+    <div id="ai-log" style="max-height:260px;overflow:auto;text-align:left;background:#fff4f7;border-radius:12px;padding:12px;margin-bottom:10px;"></div>
+    <div style="display:flex;gap:8px;">
+      <input type="text" id="ai-input" placeholder="Frag nach Ideen…" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--gold);">
+      <button class="btn" onclick="sendAI()">Senden</button>
+    </div>
+    <p style="font-size:.8rem;color:var(--plum-soft);margin-top:10px;">Hinweis: Für echte KI-Antworten muss im Admin-Bereich ein API-Schlüssel hinterlegt werden.</p>
+    <button class="btn ghost" onclick="closeOverlay('overlay-ai')">Schließen</button>
+  </div>
+</div>
+
+<!-- ================= +18 MENU ================= -->
+<section id="screen-plus18-menu" class="screen">
+  <h2 class="page-title">Für euch beide… 😏 <small class="tr" style="display:block;">(Yan yanayken oynanacak oyunlar)</small></h2>
+  <div class="grid">
+    <div class="tile" onclick="openGame('truthdare')"><h3>Wahrheit oder Pflicht? <small class="tr" style="display:block;">(Doğruluk mu Cesaret mi?)</small></h3></div>
+    <div class="tile" onclick="openGame('never')"><h3>„Ich hab noch nie…?" <small class="tr" style="display:block;">(Daha Önce Hiç…?)</small></h3></div>
+    <div class="tile" onclick="openGame('fantasy')"><h3>Geheimer Fantasie-Test <small class="tr" style="display:block;">(Gizli Fantezi Testi)</small></h3></div>
+    <div class="tile" onclick="openGame('dice')"><h3>Liebeswürfel <small class="tr" style="display:block;">(Aşk Zarları)</small></h3></div>
+  </div>
+  <footer class="nav-back"><button class="btn ghost" onclick="showScreen('screen-menu')">← Zurück</button></footer>
+</section>
+
+<!-- ================= PAARSPIELE MENU ================= -->
+<section id="screen-games-menu" class="screen">
+  <h2 class="page-title">Paarspiele 🎮💞 <small class="tr" style="display:block;">(Çift oyunları)</small></h2>
+  <div class="grid">
+    <div class="tile" onclick="openGame2('q36')"><h3>36 Fragen fürs Verlieben <small class="tr" style="display:block;">(Aşık Olma Soruları)</small></h3><p>Nach und nach tiefergehende Fragen für mehr Nähe.</p></div>
+    <div class="tile" onclick="openGame2('knowMe')"><h3>Wie gut kennst du mich? <small class="tr" style="display:block;">(Beni Ne Kadar Tanıyorsun?)</small></h3><p>Fragen über euch, mit Punktezählung.</p></div>
+    <div class="tile" onclick="openGame2('dreamTrip')"><h3>Traumreise-Planer <small class="tr" style="display:block;">(Hayal Seyahati Planlayıcı)</small></h3><p>Plant gemeinsam eure Traumreise.</p></div>
+    <div class="tile" onclick="openGame2('thisOrThat')"><h3>Diese oder das? <small class="tr" style="display:block;">(Bu mu O mu?)</small></h3><p>Schnelle Entscheidungen, viel Gesprächsstoff.</p></div>
+    <div class="tile" onclick="openGame2('bucketList')"><h3>Gemeinsame Bucket List <small class="tr" style="display:block;">(Ortak Hayaller Listesi)</small></h3><p>Wählt gemeinsam, was ihr erleben möchtet.</p></div>
+  </div>
+  <footer class="nav-back"><button class="btn ghost" onclick="showScreen('screen-menu')">← Zurück</button></footer>
+</section>
+
+<!-- ================= GAME: 36 FRAGEN & DIESE ODER DAS (generic card flow) ================= -->
+<section id="screen-cardgame" class="screen">
+  <div class="game-card">
+    <h3 id="cardgame-title"></h3>
+    <p id="cardgame-progress" style="color:var(--plum-soft);"></p>
+    <div class="card" id="cardgame-content" style="margin:16px 0;"></div>
+    <button class="btn" id="cardgame-next" onclick="cardGameNext()">Weiter → <small class="tr" style="display:block;font-weight:400;">(İleri)</small></button>
+  </div>
+  <footer class="nav-back"><button class="btn ghost" onclick="showScreen('screen-games-menu')">← Zurück</button></footer>
+</section>
+
+<!-- ================= GAME: WIE GUT KENNST DU MICH ================= -->
+<section id="screen-knowme" class="screen">
+  <div class="game-card">
+    <h3>Wie gut kennst du mich? <small class="tr" style="display:block;">(Beni Ne Kadar Tanıyorsun?)</small></h3>
+    <p style="color:var(--plum-soft);">Eine Person liest die Frage vor, die andere antwortet – dann bewertet ihr gemeinsam.</p>
+    <p id="knowme-progress" style="color:var(--plum-soft);"></p>
+    <div class="card" id="knowme-content" style="margin:16px 0;"></div>
+    <div class="level-row">
+      <button class="btn secondary" onclick="knowMeAnswer(true)">Richtig! <small class="tr" style="display:block;font-weight:400;">(Doğru!)</small></button>
+      <button class="btn secondary" onclick="knowMeAnswer(false)">Falsch <small class="tr" style="display:block;font-weight:400;">(Yanlış)</small></button>
+    </div>
+    <p id="knowme-score" style="font-weight:700;margin-top:10px;"></p>
+  </div>
+  <footer class="nav-back"><button class="btn ghost" onclick="showScreen('screen-games-menu')">← Zurück</button></footer>
+</section>
+
+<!-- ================= GAME: TRAUMREISE ================= -->
+<section id="screen-dreamtrip" class="screen">
+  <div class="game-card">
+    <h3>Traumreise-Planer <small class="tr" style="display:block;">(Hayal Seyahati Planlayıcı)</small></h3>
+    <p id="dreamtrip-progress" style="color:var(--plum-soft);"></p>
+    <div class="card" id="dreamtrip-content" style="margin:16px 0;"></div>
+    <button class="btn" id="dreamtrip-next" onclick="dreamTripNext()">Weiter → <small class="tr" style="display:block;font-weight:400;">(İleri)</small></button>
+  </div>
+  <footer class="nav-back"><button class="btn ghost" onclick="showScreen('screen-games-menu')">← Zurück</button></footer>
+</section>
+
+<!-- ================= GAME: BUCKET LIST ================= -->
+<section id="screen-bucketlist" class="screen">
+  <h2 class="page-title">Gemeinsame Bucket List <small class="tr" style="display:block;">(Ortak Hayaller Listesi)</small></h2>
+  <div style="max-width:640px;width:100%;" id="bucketlist-content"></div>
+  <div style="max-width:640px;width:100%;display:flex;gap:8px;margin-top:14px;">
+    <input type="text" id="bucketlist-new" placeholder="Eigene Idee hinzufügen… (Kendi fikrini ekle…)" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--gold);">
+    <button class="btn" onclick="bucketListAdd()">+</button>
+  </div>
+  <footer class="nav-back"><button class="btn ghost" onclick="showScreen('screen-games-menu')">← Zurück</button></footer>
+</section>
+
+<!-- ================= TRUTH OR DARE ================= -->
+<section id="screen-truthdare" class="screen">
+  <div class="game-card">
+    <h3>Wahrheit oder Pflicht?</h3>
+    <div class="level-row">
+      <button class="lvl-leicht" onclick="tdSetLevel('leicht')">Leicht<br><small class="tr">(Hafif)</small></button>
+      <button class="lvl-mittel" onclick="tdSetLevel('mittel')">Mittel<br><small class="tr">(Orta)</small></button>
+      <button class="lvl-feurig" onclick="tdSetLevel('feurig')">Feurig<br><small class="tr">(Ateşli)</small></button>
+    </div>
+    <div id="td-body"></div>
+  </div>
+  <footer class="nav-back"><button class="btn ghost" onclick="showScreen('screen-plus18-menu')">← Zurück</button></footer>
+</section>
+
+<!-- ================= NEVER HAVE I EVER ================= -->
+<section id="screen-never" class="screen">
+  <div class="game-card">
+    <h3>„Ich hab noch nie…?"</h3>
+    <div class="level-row">
+      <button class="lvl-leicht" onclick="neverSetLevel('leicht')">Leicht<br><small class="tr">(Hafif)</small></button>
+      <button class="lvl-mittel" onclick="neverSetLevel('mittel')">Mittel<br><small class="tr">(Orta)</small></button>
+      <button class="lvl-feurig" onclick="neverSetLevel('feurig')">Feurig<br><small class="tr">(Ateşli)</small></button>
+    </div>
+    <div id="never-body"></div>
+  </div>
+  <footer class="nav-back"><button class="btn ghost" onclick="showScreen('screen-plus18-menu')">← Zurück</button></footer>
+</section>
+
+<!-- ================= FANTASY TEST ================= -->
+<section id="screen-fantasy" class="screen">
+  <div class="game-card" id="fantasy-card">
+    <h3>Geheimer Fantasie-Test</h3>
+    <div id="fantasy-body"></div>
+  </div>
+  <footer class="nav-back"><button class="btn ghost" onclick="showScreen('screen-plus18-menu')">← Zurück</button></footer>
+</section>
+
+<!-- ================= DICE ================= -->
+<section id="screen-dice" class="screen">
+  <div class="game-card">
+    <h3>Liebeswürfel</h3>
+    <div class="level-row">
+      <button class="lvl-leicht" onclick="diceSetLevel('leicht')">Leicht<br><small class="tr">(Hafif)</small></button>
+      <button class="lvl-mittel" onclick="diceSetLevel('mittel')">Mittel<br><small class="tr">(Orta)</small></button>
+      <button class="lvl-feurig" onclick="diceSetLevel('feurig')">Feurig<br><small class="tr">(Ateşli)</small></button>
+    </div>
+    <div class="dice-row">
+      <div class="die" id="die1">?</div>
+      <div class="die" id="die2">?</div>
+    </div>
+    <button class="btn" onclick="rollDice()">Würfeln 🎲</button>
+    <div id="dice-result" style="margin-top:16px;font-weight:700;"></div>
+  </div>
+  <footer class="nav-back"><button class="btn ghost" onclick="showScreen('screen-plus18-menu')">← Zurück</button></footer>
+</section>
+
+<!-- ================= ADMIN PANEL ================= -->
+<section id="screen-admin" class="screen">
+  <h2 class="page-title">⚙️ Admin-Bereich</h2>
+  <div class="admin-panel">
+    <div class="admin-tabs" id="admin-tabs"></div>
+    <div id="admin-content"></div>
+  </div>
+  <footer class="nav-back"><button class="btn ghost" onclick="showScreen('screen-menu')">← Zurück zur Startseite</button></footer>
+</section>
+
+<script>
+/* =========================================================================
+   DATE & ACTIVITY PLANNER — main app logic
+   Alle Inhalte lassen sich im Admin-Bereich bearbeiten (Benutzer: SezerGoekcek)
+   ========================================================================= */
+
+/* ---------- persistence ---------- */
+const STORE_KEY = 'datePlannerData_v2';
+const STATE_KEY = 'datePlannerState_v1';
+
+const DEFAULT_DATA = {
+  home: {
+    "Spieleabend": [
+      "Zwei-Spieler Konsolenspiele (İki kişilik konsol oyunları)",
+      "Brett- & Kartenspiele – Jenga, Uno, Scrabble, Monopoly (Masa ve kart oyunları)",
+      "Frage & Antwort, leicht (Soru-Cevap)"
+    ],
+    "Kino & Filmabend": [
+      "Themenfilmabend & Filmreihen – z.B. Harry Potter, Herr der Ringe, Horror, Komödie (Tematik film gecesi)",
+      "Kuschelmodus – Decke, Kissen, Popcorn, Snacks (Arka plan modu)",
+      "Ruhemodus – kein Film zu Ende schauen müssen, ruhige Filme, gerne einschlafen (Dinlenme modu)"
+    ],
+    "Wellness & Entspannung": [
+      "Spa-Abend zuhause – Gesichtsmaske, Aromakerzen, entspannende Musik (Evde spa gecesi)",
+      "Massage & Entspannung – gegenseitige Massage mit Massageöl (Masaj günü)",
+      "Digital Detox – Handys aus, nur Gespräch im gedämpften Licht (Dijital detoks)"
+    ],
+    "Zuhause kochen": [
+      "Pizza-Abend","Pasta-Abend","Sushi-Abend","Ofengerichte","Knabber-Teller","Fondue",
+      "Kekse backen","Waffeln","Grillabend","Hähnchen & Reis","Türkische Küche"
+    ]
+  },
+  cities: {
+    "Köln": {dist:"ca. 45 Min", romantic:["Spaziergang am Rheinufer bei Sonnenuntergang","Blick auf den beleuchteten Kölner Dom von der Hohenzollernbrücke"], activities:["Kölner Dom besichtigen","Schokoladenmuseum","Bummel durch die Altstadt"], food:["Rheinischer Sauerbraten","Halve Hahn (Röggelchen mit Käse)"], mustTry:["Kölsch in einem echten Brauhaus probieren"], hidden:["Belgisches Viertel abseits der Touristenpfade"]},
+    "Düsseldorf": {dist:"ca. 30 Min", romantic:["Spaziergang am Rheinufer / Medienhafen bei Nacht","Königsallee entlangschlendern"], activities:["Altstadt erkunden","Rheinturm besuchen","Kunstsammlung K20/K21"], food:["Currywurst am Carlsplatz","Rheinischer Flönz"], mustTry:["Altbier in einer Altstadt-Kneipe"], hidden:["Medienhafen-Architektur abends beleuchtet"]},
+    "Aachen": {dist:"ca. 50 Min", romantic:["Abendspaziergang um den Aachener Dom","Elisenbrunnen bei Nacht"], activities:["Aachener Dom & Domschatzkammer","Carolus Thermen (Therme)"], food:["Aachener Reisfladen","Öcher Puttes"], mustTry:["Original Aachener Printen"], hidden:["Kleine Gassen der Altstadt rund um den Dom"]},
+    "Bonn": {dist:"ca. 1 Std", romantic:["Spaziergang am Rheinufer / Alter Zoll mit Rheinblick"], activities:["Beethoven-Haus","Museumsmeile (Kunstmuseum, Haus der Geschichte)"], food:["Bönnsch Bier probieren","Rheinischer Flammkuchen"], mustTry:["Bönnsch in einer Altstadtkneipe"], hidden:["Altstadtgassen rund um den Münsterplatz"]},
+    "Maastricht (NL)": {dist:"ca. 1 Std", romantic:["Abendspaziergang an der Maas","St.-Servaas-Brücke bei Nacht"], activities:["Boekhandel Dominicanen (Buchhandlung in alter Kirche)","Vrijthof-Platz"], food:["Limburgse vlaai (Kuchen)","Poffertjes"], mustTry:["Käseprobe auf dem Markt"], hidden:["Grotten des Sint-Pietersberg"]},
+    "Venlo (NL)": {dist:"ca. 45 Min", romantic:["Spaziergang an der Maas-Promenade"], activities:["Innenstadt-Bummel","Floriade-Park"], food:["Poffertjes","Stroopwafels frisch vom Markt"], mustTry:["Niederländischen Käse & Snacks"], hidden:["Ruhige Maas-Uferwege abseits vom Zentrum"]},
+    "Roermond (NL)": {dist:"ca. 1 Std", romantic:["Abend am Stadtsee (Maasplassen)"], activities:["Designer Outlet Roermond","Münsterkirche"], food:["Limburgse vlaai","Bitterballen"], mustTry:["Shopping-Bummel im Outlet"], hidden:["Ruhige Ecken rund um den Stadtsee"]},
+    "Antwerpen (BE)": {dist:"ca. 1,5 Std", romantic:["Abendspaziergang an der Schelde","Blick auf die beleuchtete Kathedrale"], activities:["Grote Markt & Rathaus","Modemuseum"], food:["Belgische Fritten mit Sauce","Waffeln"], mustTry:["Belgische Pralinen probieren"], hidden:["Het Zuid-Viertel mit ruhigen Cafés"]},
+    "Amsterdam (NL)": {dist:"ca. 2,5 Std", romantic:["Grachtenfahrt bei Sonnenuntergang","Abendspaziergang entlang der Grachten"], activities:["Van-Gogh-Museum","Jordaan-Viertel erkunden"], food:["Stroopwafels","Bitterballen"], mustTry:["Grachtenfahrt bei Dämmerung"], hidden:["Begijnhof – versteckter Innenhof mitten in der Stadt"]}
+  },
+  foodConcepts: {
+    "Konzeptcafés": ["Gemütliches Café mit besonderem Interieur und hausgemachtem Kuchen","Brunch-Café mit großer Auswahl"],
+    "Weltküche": ["Internationales Fusion-Restaurant","Restaurant mit wechselndem Länder-Menü"],
+    "Asiatische Küche": ["Sushi-Restaurant","Vietnamesisches oder thailändisches Restaurant","Ramen-Bar"],
+    "Türkische Küche": ["Restaurant mit Ofen-Kebap & Mezze","Lokal für Pide & Lahmacun"],
+    "Süßes & Kaffee-Tour": ["Patisserie mit hausgemachten Torten","Spezialitäten-Rösterei für Kaffeeliebhaber"]
+  },
+  plus18: {
+
+  /* ---------- WAHRHEIT (Doğruluk) ---------- */
+  truth: {
+    leicht: [
+      "Was sind die 3 Dinge, die du am Körper deines Partners am attraktivsten findest? (Partnerinde fiziksel olarak en çok çekici bulduğun ilk 3 şey nedir?)",
+"Was war dein ehrlicher Gedanke direkt nach eurem ersten Kuss? (İlk öpüşmenizden hemen sonra içinden geçen dürüst düşünce neydi?)",
+"Welches Outfit oder welcher Stil deines Partners erregt dich am meisten? (Partnerinin hangi kıyafeti veya tarzı seni en çok heyecanlandırıyor?)",
+"Was war der süßeste Traum, den du kürzlich hattest und in dem dein Partner vorkam? (Son zamanlarda gördüğün ve partnerinin de içinde olduğu en tatlı rüya neydi?)",
+"An welchen Moment aus den ersten Tagen unserer Beziehung denkst du zurück, bei dem du immer noch Schmetterlinge im Bauch bekommst? (İlişkimizin ilk günlerindeki hangi anı düşündüğünde hala karnında kelebekler uçuşuyor?)",
+"Wann lacht dein Partner deiner Meinung nach am schönsten? (Sence partnerinin en güzel güldüğü an hangisi?)",
+"Woran oder an welches Gefühl erinnert dich der Duft deines Partners? (Partnerinin kokusu sana neyi veya hangi duyguyu hatırlatıyor?)",
+"Welche Farbe trägst du am liebsten an deinem Partner? (Partnerinin üzerinde görmeyi en çok sevdiğin renk hangisi?)",
+"Was ist der spezifischste Moment am Tag, in dem du an mich denkst, wenn du bei der Arbeit oder unterwegs bist? (Gün içinde işteyken veya dışarıdayken beni düşündüğün en spesifik an hangisi oluyor?)",
+"Was war der Wendepunkt in unserer Beziehung, an dem du dir dachtest: „Das ist es, ich verliebe mich in diesen Menschen“? (İlişkimizde \"İşte bu, ben bu insana aşık oluyorum\" dediğin o kırılma anı neydi?)",
+"Was ist die nicht-physische (charakterliche) Eigenschaft an mir, die dir am besten gefällt? (Benimle ilgili en çok hoşuna giden fiziksel olmayan (karakteristik) özellik nedir?)",
+"In welcher Stadt und wie würde ein perfektes Wochenend-Getaway nur für uns zwei beginnen? (Baş başa kalacağımız kusursuz bir hafta sonu tatili senin için hangi şehirde ve nasıl başlar?)",
+"In welchem Moment fasziniert dich der Tonfall deines Partners am meisten? (Partnerinin ses tonunun seni en çok etkilediği an hangisidir?)",
+"Was ist deiner Meinung nach unsere schönste Gemeinsamkeit? (Sence birbirimize benzediğimiz en güzel yönümüz hangisi?)",
+"Gibt es ein Detail unseres ersten Dates, das du nie vergessen wirst und lustig findest? (İlk buluşmamıza dair hiç unutamadığın ve komik bulduğun bir detay var mı?)",
+"Welches meiner auf Social Media geteilten Fotos ist dein absoluter Favorit? (Sosyal medyada paylaştığım fotoğraflarım arasında senin en favorin hangisi?)",
+"Welche kleine Geste deines Partners beim Umarmen gibt dir das Gefühl von Sicherheit? (Partnerinin sana sarılırken yaptığı ve seni güvende hissettiren o küçük hareket nedir?)",
+"Gibt es etwas über mich, das du noch keine Gelegenheit hattest zu fragen, aber gerne wissen würdest? (Benimle ilgili henüz sorma fırsatı bulamadığın ama merak ettiğin bir şey var mı?)",
+"Welches Liebeslied beschreibt unserer Meinung nach unsere Beziehung am besten? (Sence bizim ilişkimizi anlatan en iyi aşk şarkısı hangisi?)",
+"Was war das schönste Kompliment, das dein Partner dir je gemacht hat und das du nie vergessen wirst? (Partnerinin sana söylediği ve hiç unutamadığın en güzel iltifat neydi?)"
+      // ... (Hafif seviye için toplam 20 soru olacak şekilde devam et)
+    ],
+    mittel: [
+      "Welcher Teil des Körpers deines Partners berührst du am liebsten und warum? (Partnerinin vücudunda en çok dokunmayı sevdiğin yer neresi ve neden?)",
+"Gibt es einen kleinen Wunsch, den du dich bisher nicht getraut hast deinem Partner zu sagen, der dich aber erregt? (Bugüne kadar partnerine söylemeye çekindiğin ama seni heyecanlandıran küçük bir arzun var mı?)",
+"Was war das erste Wort, das dir durch den Kopf ging, als du deinen Partner zum ersten Mal komplett nackt gesehen hast? (Partnerini ilk defa tamamen çıplak gördüğünde aklından geçen ilk kelime neydi?)",
+"Was ist die verführerischste (sechsigste) Angewohnheit oder Geste deines Partners? (Sence partnerinin en baştan çıkarıcı (seksi) huyu veya hareketi hangisi?)",
+"Welcher Unterwäsche-Stil/Farbe an mir erregt dich am meisten, wenn wir alleine sind? (Baş başayken üstümde görmekten en çok tahrik olduğun iç çamaşırı tarzı/rengi nedir?)",
+"Magst du es, wenn es beim Intimsein leicht wehtut (Beißen, Haare ziehen usw.)? Wo liegt deine Grenze? (Birlikteyken hafifçe canının acıtılmasından ( ısırmak, saç çekmek vb.) hoşlanır mısın? Sınırın nedir?)",
+"Hast du mich tagsüber schon einmal in einer unangebrachten Situation fantasiert? Wo warst du und was hast du gedacht? (Beni hiç gün içinde uygunsuz bir durumda hayal ettin mi? Neredeydin ve ne düşünüyordun?)",
+"Wo ist der empfindlichste verdeckte Punkt deines Körpers, der dich bei Berührung sofort dahinschmelzen lässt? (Vücudunun en hassas, dokunulduğunda seni hemen eriten gizli noktası neresi?)",
+"Wo sollten deiner Meinung nach die Hände beim Küssen liegen, um den Partner mehr zu erregen? (Sence öpüşürken ellerin nerede durması partnerini daha çok uyarır?)",
+"Was denkst du über den Geschmack der Haut deines Partners? (Partnerinin teninin tadı hakkında ne düşünüyorsun?)",
+"Wovon handelte der erotischste Traum, den du kürzlich von mir hattest? (Son zamanlarda benimle ilgili gördüğün en erotik rüya ne hakkındaydı?)",
+"Erregt es dich, an einem öffentlichen Ort heimlich mit mir zu flirten oder mich zu berühren? (Halka açık bir yerde benimle gizlice flörtleşmek veya dokunmak seni heyecanlandırır mı?)",
+"Sollte das Licht beim Sex deiner Meinung nach komplett an, gedimmt oder völlig dunkel sein? (Sence seks sırasında ışıklar tamamen açık mı olmalı, loş mu, yoksa tamamen karanlık mı?)",
+"Welches der Geräusche, die ich im Bett mache, verführt dich am meisten? (Birlikteyken çıkardığım sesler arasında seni en çok baştan çıkaran hangisi?)",
+"Welche der Nachrichten, die wir uns geschickt haben, hat dich am meisten erregt? (Birbirimize gönderdiğimiz mesajlar arasında seni en çok heyecanlandıran hangisiydi?)",
+"Magst du Dirty Talk oder bevorzugst du romantischere Worte? (Kirli konuşmalardan (Dirty talk) hoşlanır mısın yoksa daha romantik sözler mi istersin?)",
+"Was ist deiner Meinung nach der effektivste Weg, eine Frau/einen Mann zu verführen? (Sence bir kadını/erkeği baştan çıkarmanın en etkili yolu nedir?)",
+"Wie fühlst du dich, wenn dein Partner nur im Bademantel oder Handtuch herumläuft? (Partnerinin üzerinde sadece bir sabahlıkla veya havluyla dolaşması sende ne hissettiriyor?)",
+"In welchem Moment unserer Beziehung (außerhalb des Schlafzimmers) hast du gespürt, dass die sexuelle Anziehung zwischen uns ihren Höhepunkt erreicht hat? (İlişkimizde en çok hangi an (yatak odası dışında) aramızdaki cinsel çekimin zirve yaptığını hissettin?)",
+"Welche Gedanken gehen dir meistens durch den Kopf, wenn du die Lippen deines Partners beobachtest? (Partnerinin dudaklarını izlerken aklından genellikle ne tür düşünceler geçiyor?)"
+      // ... (Orta seviye için toplam 20 soru)
+    ],
+    feurig: [
+      "Was war der heißeste und unvergesslichste Moment, den wir bisher zusammen erlebt haben? Erzähle es mit Details. (Şu ana kadar birlikte yaşadığınız en ateşli ve unutulmaz an hangisiydi? Detaylarıyla anlat.)",
+"Welches Roleplay-Kostüm oder Outfit würdest du gerne an deinem Partner sehen? (Partnerinin üzerinde hangi rol yapma (roleplay) kostümünü veya kıyafetini görmek isterdin?)",
+"Wenn es keine Regeln und Grenzen gäbe, was wäre die verrückteste Fantasie, die du mit deinem Partner ausprobieren würdest? (Eğer hiçbir kural ve sınır olmasaydı, partnerinle denemek isteyeceğin en çılgın fantezi ne olurdu?)",
+"Was ist diese \"spezifische\" Bewegung, die dir am meisten Freude bereitet, wenn dein Partner sie im Bett macht? (Partnerinin sana yatakta yapmasından en çok haz aldığın o \"spesifik\" hareket nedir?)",
+"Wolltest du beim Sex schon einmal die komplette Kontrolle an deinen Partner abgeben (dich komplett hingeben)? (Seks sırasında hiç tamamen kontrolü partnerine bırakmak (teslim olmak) istedin mi?)",
+"Erregt es dich, dir vorzustellen, dass uns jemand zuschaut, oder an einem geheimen Ort mit dem Risiko erwischt zu werden Sex zu haben? (Bizi izleyen birileri varmış gibi hayal etmek veya tamamen gizli bir yerde yakalanma riskiyle sevişmek seni heyecanlandırır mı?)",
+"Gibt es eine Stellung, die wir noch nie ausprobiert haben, die du aber heimlich recherchiert hast? (Yatakta daha önce hiç denemediğimiz ama senin gizlice araştırmasını yaptığın bir pozisyon var mı?)",
+"Welchen Teil meines Körpers erkundest du am liebsten mit deinem Mund und deiner Zunge? (Vücudunun en çok hangi bölgesini ağzınla ve dilinle keşfetmekten zevk alıyorsun?)",
+"Was war das längste und leidenschaftlichste sexuelle Erlebnis, das wir in unserer Beziehung hatten? (İlişkimizde yaşadığımız en uzun ve en tutkulu cinsel deneyim hangisiydi?)",
+"Hattest du jemals die Fantasie, vor einem Spiegel Sex zu haben? Wie würdest du mich gerne in diesem Spiegel sehen? (Hiç aynanın karşısında sevişme fantezin oldu mu? Beni o aynada nasıl görmek isterdin?)",
+"Was denkst du über den Einsatz von Sexspielzeug (Vibrator, Handschellen, Augenbinde etc.) und welches würdest du gerne ausprobieren? (Seks oyuncakları (vibratör, kelepçe, kör maske vb.) kullanmak hakkında ne düşünüyorsun, hangisini denemek istersin?)",
+"Was ist der wildeste oder dreckigste Satz, der dir meistens durch den Kopf geht, wenn du mit mir schläfst? (Benimle sevişirken aklından geçen en vahşi ya da en kirli cümle genellikle hangisidir?)",
+"Hattest du schon einmal die Fantasie, Essen (Schokoladensauce, Erdbeeren, Schlagsahne etc.) von meinem Körper zu essen? (Vücudumdan yiyecek bir şeyler (çikolata sosu, çilek, krema vb.) yeme fantezin var mı?)",
+"Wie siehst du deiner Meinung nach aus, wenn du einen Höhepunkt hast, und würdest du in diesem Moment gerne beobachtet werden? (Sence orgazm olduğun an nasıl görünüyor ve o an dışarıdan izlenmek hoşuna gider miydi?)",
+"Wenn du mich völlig nackt im Bett auf dich wartend vorfinden würdest, was genau wäre das Erste, das du tun würdest? (Beni tamamen çıplak ve yatakta seni beklerken bulsan, yapacağın ilk şey tam olarak ne olurdu?)",
+"Bist du im Bett lieber dominant (führend) oder devot (unterwürfig)? (Yatakta dominant (yöneten) olmayı mı seversin yoksa submissive (itaat eden) olmayı mı?)",
+"Was gefällt dir am besten: Sex mit mir im Auto, in der Dusche oder auf der Küchenzeile? (Benimle araba, duş veya mutfak tezgahı gibi yatak dışı mekanlarda sevişmekten en çok hangisini seversin?)",
+"Wie lange sollte das Vorspiel dauern, bevor wir mit dem Sex beginnen? (Sevişmeye başlamadan önceki o ön sevişme (foreplay) kısmının ne kadar sürmesini istersin?)",
+"Gibt es eine verdeckte Kurve an meinem Körper, die du noch nie geküsst oder nicht genug erkundet hast? (Vücudumda henüz hiç öpmediğin veya yeterince keşfetmediğini düşündüğün gizli bir kıvrım var mı?)",
+"Möchtest du, dass meine Augen beim Sex offen sind oder dass ich sie schließe, um mich vollkommen auf die Lust zu konzentrieren? (Benimle sevişirken gözlerimin açık olmasını mı istersin yoksa tamamen hazza odaklanıp kapatmamı mı?)",
+"Erregt es dich mehr, wenn dir beim Sex an den Haaren gezogen wird oder du leicht auf den Hintern geschlagen wirst (Spanking)? (Seks sırasında saçının çekilmesi veya kalçana hafifçe vurulması (spanking) seni daha çok uyarır mı?)",
+"Morgens mit Sex aufzuwachen oder mitten in der Nacht aufgeweckt zu werden, um Sex zu haben – was reizt dich mehr? (Sabah sekse uyanmak mı yoksa gece yarısı uykudan uyandırılıp sevişmek mi seni daha çok cezbeder?)",
+"Was war das ehrlichste und heißeste Geständnis, das du mir je im Bett gemacht hast? (Bugüne kadar yatakta bana söylediğin en dürüst ve en ateşli itiraf neydi?)",
+"Hattest du schon einmal einen erotischen (+18) Traum von mir, den du dich geschämt hast zu erzählen? (Benimle ilgili gördüğün ama bana anlatmaktan utandığın +18 bir fantezi rüyan var mı?)",
+"Was für ein Vorspiel wäre es deiner Meinung nach, wenn wir uns nackt mit Massageöl einreiben und gegenseitig massieren würden? (Birbirimizin vücuduna masaj yağı sürerek tamamen çıplak şekilde masaj yapmak sence nasıl bir ön sevişme olurdu?)",
+"Beim Sex lieber von mir komplett ausgezogen werden oder deine Kleidung langsam ausziehen, während ich dir zusehe? (Sevişirken benim tarafımdan tamamen soyulmak mı yoksa beni izlerken kendi kıyafetlerini yavaşça çıkarmak mı?)",
+"In welcher Stellung fühlst du dich im Bett am mächtigsten und lustvollsten? (Yatakta en çok hangi pozisyonda kendini en güçlü ve en şehvetli hissediyorsun?)",
+"Möchtest du nach dem Sex lieber gekuschelt schlafen oder sofort mit der zweiten Runde beginnen? (Seks sonrasında sarılıp uyumak mı yoksa hemen ikinci raunda başlamak mı istersin?)",
+"Wie wirkt der höchste oder tiefste Ton meiner Stimme im Bett auf dich? (Benim ses tellerimin yatakta çıkardığı en tiz veya en derin ses seni nasıl etkiliyor?)",
+"Wenn wir dieses Spiel jetzt abbrechen und ins Bett gehen würden, wo würdest du mich als Erstes hinlegen wollen? (Eğer şu an bu oyunu bırakıp yatağa gitsek, beni ilk olarak nereye yatırmak isterdin?)"
+      // ... (Ateşli seviye için toplam 30 soru)
+    ]
+  },
+
+  /* ---------- PFLICHT / DARE (Cesaret) ---------- */
+  dare: {
+    leicht: [
+      "Hauche mindestens 10 Sekunden lang deinen Atem auf den Hals deines Partners, ohne ihn mit den Lippen zu berühren. (Partnerinin boynuna dudaklarını değdirmeden en az 10 saniye boyunca nefesini üfle.)",
+"Schaue deinem Partner 1 Minute lang ununterbrochen und ohne zu sprechen tief in die Augen. (Partnerinin gözlerinin içine hiç kırpmadan ve konuşmadan 1 dakika boyunca bak.)",
+"Flüstere deinem Partner 5 Dinge zu, die du am meisten an ihm liebst. (Partnerine, onun hakkında en çok sevdiğin 5 şeyi fısıldayarak söyle.)",
+"Füttere oder tränke deinen Partner in den nächsten 5 Minuten mit deinen eigenen Händen. (Partnerine sonraki 5 dakika boyunca içkisini veya yemeğini kendi ellerinle yedir/içir.)",
+"Streichle die Haare deines Partners mindestens 2 Minuten lang sehr langsam und entspannend. (Partnerinin saçlarını en az 2 dakika boyunca çok yavaş ve rahatlatıcı bir şekilde okşa.)",
+"Küsse die Handflächen deines Partners und verschränke eure Finger miteinander. (Partnerinin avuç içlerini öp ve parmaklarını kendi parmaklarına kenetle.)",
+"Gib deinem Partner eine 1-minütige, leichte Schultermassage zur Entspannung des Rückens. (Partnerine 1 dakika süren, sırtını rahatlatacak hafif bir omuz masajı yap.)",
+"Flüstere deinem Partner mit deiner verführerischsten Stimme ins Ohr, wie umwerfend er/sie aussieht. (Partnerinin kulağına onun ne kadar harika göründüğünü en baştan çıkarıcı ses tonunla söyle.)",
+"Hole deinen Partner ab und tanzt langsam ohne Musik, während ihr nur auf den Atem des anderen hört. (Partnerini ayağa kaldır ve müzik olmadan, sadece birbirinizin nefesini dinleyerek yavaşça dans et.)",
+"Gib deinem Partner drei sanfte Küsse: auf die Wange, die Nasenspitze und die Stirn. (Partnerinin yanağına, burnunun ucuna ve alnına üç yumuşak öpücük kondur.)",
+"Nimm die rechte Hand deines Partners und lege sie für einige Sekunden auf dein Herz. (Partnerinin sağ elini al ve kendi kalbinin üzerine koyarak birkaç saniye tut.)",
+"Atme den Duft der Haare deines Partners tief ein und beschreibe das Gefühl in einem einzigen Wort. (Partnerinin saç kokusunu derin bir şekilde içine çek ve hissettiğin duyguyu tek kelimeyle anlat.)",
+"Hebe sanft das Kinn deines Partners, sieh ihm/ihr in die Augen und sage: „Du gehörst zu mir“. (Partnerinin çenesini hafifçe kaldırıp gözlerinin içine bakarak \"Sen benimsin\" de.)",
+"Lasse deine Fingerspitzen langsam über den Arm deines Partners gleiten, ohne ihn/sie zu kitzeln. (Partnerinin gıdıklanmayacağı bir şekilde parmak uçlarını yavaşça onun kolunda gezdir.)",
+"Sprich deinen Partner sehr liebevoll mit seinem/ihrem Lieblingskosenamen (Schatz, Baby usw.) an. (Partnerine en sevdiği hitap şekliyle (sevgilim, bebeğim vb.) çok şefkatli bir şekilde hitap et.)",
+"Sitze für den Rest des Spiels angelehnt an das Knie deines Partners. (Oyunun kalanında partnerinin dizine yaslanarak otur.)",
+"Fahre mit dem Finger langsam die physische Eigenschaft deines Partners nach, die du am meisten liebst. (Partnerinin en sevdiğin fiziksel özelliğini parmağınla yavaşça çizerek göster.)",
+"Gib deinem Partner auf möglichst erotische Weise einen Schluck aus deinem Glas zu trinken. (Kendi bardağından partnerine en erotik şekilde bir yudum içki/su içir.)",
+"Puste sanft auf das Ohrläppchen deines Partners und gib ihm/ihr danach einen ganz kleinen Kuss. (Partnerinin kulak memesine hafifçe üfle ve ardından çok küçük bir öpücük kondur.)",
+"Umfasse die Taille deines Partners, ziehe ihn/sie fest an dich heran und halte diese Position für 15 Sekunden. (Partnerinin beline sarıl ve onu kendine doğru sertçe çekip 15 saniye boyunca öylece kal.)"
+      // ... (Hafif seviye için toplam 20 görev)
+    ],
+    mittel: [
+      "Stecke deine Hand unter das T-Shirt/Hemd deines Partners und halte sie dort, bis du seinen/ihren Herzschlag spürst. (Partnerinin tişörtünün/gömleğinin altından elini sok ve kalp atışını hissedene kadar elini orada tut.)",
+"Flüstere deinem Partner eine versaute/dreckige Sache ins Ohr, die du heute Nacht mit ihm/ihr tun möchtest. (Partnerinin kulağına, bu gece onunla yapmak istediğin kirli/yaramaz bir şeyi fısılda.)",
+"Zeichne einen langsamen Kuss-Pfad, beginnend von den Mundwinkeln deines Partners über das Kinn bis hin zum Hals. (Partnerinin dudak kenarlarından başlayarak çenesine ve boynuna doğru yavaş bir öpücük yolu çiz.)",
+"Setze dich auf den Schoß deines Partners und wiege dich 1 Minute lang langsam, während ihr nur Blickkontakt haltet. (Partnerinin kucağına otur ve 1 dakika boyunca sadece göz teması kurarak yavaşça sallan.)",
+"Beiße sanft in den Hals deines Partners, sodass es ihm/ihr einen Schauer über den Rücken jagt. (Partnerinin boynunu çok hafifçe ve onu ürpertecek şekilde ısır.)",
+"Stelle dich hinter deinen Partner, schlinge deine Arme um seine/ihre Taille und drücke deine Hüften an seine/ihre. (Partnerinin arkasına geç, kollarını beline dola ve kalçalarını kendi kalçalarına doğru bastır.)",
+"Öffne die ersten 2 Knöpfe (oder den Reißverschluss) des Oberteils deines Partners ganz langsam. (Partnerinin üst kıyafetindeki ilk 2 düğmeyi (veya fermuarı) çok yavaşça aç.)",
+"Lege deine Hand auf das Bein deines Partners und lasse deine Finger langsam nach oben wandern, bis zur Grenze. (Partnerinin bacağına elini koy ve parmaklarını yavaşça yukarı doğru, sınır çizgisine kadar yürüt.)",
+"Schaue deinem Partner tief in die Augen und lecke deine Lippen sehr langsam und provokant ab. (Partnerinin gözlerinin içine bakarak dudaklarını çok yavaş ve kışkırtıcı bir şekilde yala.)",
+"Gib deinem Partner eine 30-sekündige feurige Massage, die zeigt, wie sehr du ihn/sie begehrst. (Partnerine, seni ne kadar arzuladığını gösteren 30 saniyelik ateşli bir masaj yap.)",
+"Finde das Schlüsselbein deines Partners und küsse es langsam, bis es mit deinen Lippen feucht ist. (Partnerinin köprücük kemiğini bul ve orayı dudaklarınla ıslatana kadar yavaşça öp.)",
+"Ziehe ein Kleidungsstück von dir (Jacke, Strickjacke, Socken etc.) mit einer langsamen und verführerischen Bewegung aus. (Kendi kıyafetinden bir parçayı (ceket, hırka, çorap vb.) yavaş ve baştan çıkarıcı bir hareketle çıkar.)",
+"Befeuchte den Rand des Glases deines Partners mit deiner Zunge und gib ihm/ihr dann daraus zu trinken. (Partnerinin bardağının kenarını dilinle ıslat ve ardından içkisinden ona içir.)",
+"Atme aus allernächster Nähe tief und lustvoll in das Ohr deines Partners ein und aus. (Partnerinin kulağına çok yakın bir mesafeden derin ve şehvetli bir şekilde nefes alıp ver.)",
+"Halte die Hände deines Partners hinter seinem Rücken mit einer Hand fest und streichle mit der anderen sein/ihr Gesicht. (Partnerinin ellerini arkasında birleştir ve tek elinle tutarken diğer elinle yüzünü okşa.)",
+"Lege dich auf den Schoß deines Partners, schaue nach oben und bitte ihn/sie, dich zu küssen. (Partnerinin dizlerinin üstüne yat ve yukarı doğru bakarak ondan seni öpmesini iste.)",
+"Ziehe am Kragen des T-Shirts deines Partners, um ihn/sie näher an dich heranzuziehen, und lass ihn/sie deinen Atem spüren. (Partnerinin tişörtünün yakasını çekerek onu kendine yaklaştır ve nefesini yüzünde hissettir.)",
+"Berühre für 10 Sekunden die Stelle am Körper deines Partners, von der du weißt, dass sie am empfindlichsten ist. (Partnerine, vücudunun en hassas olduğunu bildiğin yerine 10 saniye boyunca dokun.)",
+"Sitze für den Rest des Spiels so, dass das Bein deines Partners zwischen deinen Beinen eingeklemmt ist. (Oyunun kalanında partnerinin bacağını kendi bacaklarının arasına sıkıştırarak otur.)",
+"Komme den Lippen deines Partners ganz nahe, aber küsse ihn/sie nicht; ziehe dich kurz davor zurück und wiederhole dies 3 Mal. (Partnerinin dudaklarına çok yaklaş ama onu öpme; tam öpecekken geri çekil ve bunu 3 kez kolaysa tekrarla.)"
+      // ... (Orta seviye için toplam 20 görev)
+    ],
+    feurig: [
+     "Verbinde die Augen deines Partners mit einem Tuch und küsse eine Stelle seines/ihres Körpers 20 Sekunden lang feurig. (Partnerinin gözlerini bir fularla bağla ve vücudunun seçtiğin bir yerine 20 saniye boyunca ateşli bir öpücük kondur.)",
+"Versuche, das Oberteil deines Partners nur mit deinen Zähnen auszuziehen. (Partnerinin üst kıyafetini sadece dişlerini kullanarak çıkarmayı dene.)",
+"Umarme deinen Partner von hinten und lasse deine Hände 1 Minute lang frei unter seiner/ihrer Kleidung wandern, um ihn/sie zu erregen. (Partnerine arkadan sarıl ve ellerini kıyafetlerinin altında serbestçe gezdirerek onu 1 dakika boyunca uyar.)",
+"Belohne die Lippen deines Partners mit einem sehr langsamen, lustvollen Kuss mit Zunge, der mindestens 30 Sekunden dauert. (Partnerinin dudaklarını en az 30 saniye süren, dillerin de dahil olduğu son derece yavaş ve şehvetli bir öpücükle ödüllendir.)",
+"Setze dich auf den Schoß deines Partners, reibe deine Hüften an seinem/ihrem Intimbereich und stöhne ihm/ihr ins Ohr. (Partnerinin kucağına otur, kalçalarını onun erkekliğine/kadınlığına sürt ve kulağına inle.)",
+"Berühre den Hals deines Partners mit einem eiskalten Eiswürfel (oder eiskaltem Wassertropfen) und lecke das geschmolzene Wasser ab. (Partnerinin boynuna dondurucu soğuklukta bir buz küpü (veya soğuk su damlası) değdir ve eriyen suyu dilinle yalayarak temizle.)",
+"Nimm die Hand deines Partners und führe sie direkt unter deine Kleidung auf deine nackte Haut. (Partnerinin elini al ve onu tamamen çıplak tenine, kıyafetlerinin en altına sokmasını sağla.)",
+"Ziehe dich 1 Minute lang langsam und verführerisch vor deinem Partner aus, während du ihm/ihr tief in die Augen siehst (mindestens 1 Kleidungsstück). (Partnerinin önünde 1 dakika boyunca, sadece gözlerinin içine bakarak yavaşça ve baştan çıkarıcı bir şekilde soyun (en az 1 kıyafet çıkar).)",
+"Drücke deinen Partner gegen die Wand, fixiere seine/ihre Hände über dem Kopf und küsse ihn/sie sehr hart und leidenschaftlich auf die Lippen. (Partnerini duvara yasla, iki elini başının üstünde sabitle ve onu dudaklarından çok sert ve tutkulu bir şekilde öp.)",
+"Platziere deine Hand zwischen den Beinen deines Partners und streichle ihn/sie durch die Kleidung mit langsamem Rhythmus. (Partnerinin bacak arasına elini yerleştir ve kıyafetinin üzerinden orayı yavaş ritimlerle okşamaya başla.)",
+"Flüstere deinem Partner den schmutzigsten und obszönsten Satz ins Ohr, den er/sie im Bett hören möchte. (Partnerinin kulağına yatakta duymak istediği en kirli ve en müstehcen cümleyi fısılda.)",
+"Nimm die Finger deines Partners einzeln zwischen deine Lippen, befeuchte sie und sauge leicht daran. (Partnerinin parmaklarını tek tek dudaklarının arasına al ve ıslatarak hafifçe em.)",
+"Setze dich rittlings auf deinen Partner (Straddle-Position) und küsse wild 1 Minute lang nur seine/ihre Lippen und den Hals. (Partnerinin üzerine çık (Straddle pozisyonu) ve 1 dakika boyunca sadece dudaklarını ve boynunu hunharca öp.)",
+"Öffne die Knöpfe des Hemdes/T-Shirts deines Partners komplett und stimuliere seine/ihre Brustwarze sanft mit deiner Zunge. (Partnerinin gömlek/tişört düğmelerini tamamen aç, göğüs ucunu dilinle hafifçe uyar.)",
+"Öffne den Reißverschluss oder Knopf der Hose/des Rocks deines Partners mit nur einer Hand. (Partnerinin pantolonunun/eteğinin fermuarını veya düğmesini sadece tek elini kullanarak aç.)",
+"Lass deinen Partner sich umdrehen und gib ihm/ihr einen Klaps auf den Hintern in einer Angenehmen Stärke. (Partnerinin arkasını dönmesini sağla ve kalçasına partnerinin hoşuna gidecek sertlikte bir şaplak at.)",
+"Öffne die Augenbinde deines Partners nicht, nimm ein Stück Schokolade/Frucht in deinen Mund und gib es ihm/ihr mit den Lippen in den Mund. (Partnerinin göz bağını açma, eline bir parça çikolata/meyve al ve bunu dudaklarınla onun ağzına ver.)",
+"Spreize die Beine deines Partners, knie dich dazwischen und schaue ihn/sie mit deinen begehrungsvollsten Augen an. (Partnerinin bacaklarını tamamen ayır ve arasına geçerek dizlerinin üzerinde dur, ona en arzulu gözlerinle bak.)",
+"Gib deinem Partner einen Kuss auf den Hals, der einen leichten Knutschfleck hinterlässt. (Partnerinin boynuna öyle bir öpücük kondur ki orası hafifçe kızarsın (Aşk ısırığı).)",
+"Ziehe den Oberkörper deines Partners komplett nackt aus und zeichne mit deiner feuchten Zunge eine Linie vom Brustkorb bis zum Bauchnabel. (Partnerinin üst bedenini tamamen çıplak kalacak şekilde soy ve göğüs kafesinden göbek deliğine kadar ıslak bir çizgi çiz.)",
+"Führe die Hand deines Partners am Rand deiner Unterwäsche hinein, damit er/sie spürt, wie erregt du bist. (Kendi iç çamaşırının kenarından partnerinin elini içeri sok ve ne kadar heyecanlandığını hissetmesini sağla.)",
+"Beiße leicht in das Ohr deines Partners und beruhige die Stelle sofort danach mit deiner Zunge. (Partnerinin kulağını hafifçe dişle ve hemen ardından orayı dilinle sakinleştir.)",
+"Beginne an den Knöcheln deines Partners und küsse dich langsam an der Innenseite der Beine nach oben. (Partnerinin ayak bileklerinden başlayarak bacaklarının iç kısmını yukarıya doğru yavaşça öperek ilerle.)",
+"Spiele den Rest des Spiels auf dem Schoß deines Partners, Gesicht an Gesicht und die Beine seitlich herabhängend. (Oyunun kalanını partnerinin kucağında, yüzünüz birbirine tamamen dönük ve bacakların her iki yanından sarkacak şekilde oyna.)",
+"Lege die Hand deines Partners an deinen Hals und bitte ihn/sie, leicht zuzudrücken, als würde er/sie dich kontrollieren. (Partnerinin elini kendi boynuna yerleştir ve sanki seni kontrol ediyormuş gibi hafifçe bastırmasını iste.)",
+"Schaue deinem Partner in die Augen und imitiere die Bewegung deiner Lieblingsstellung beim Sex. (Partnerinin gözlerinin içine bakarak, onunla sevişirken en çok sevdiğin pozisyonun taklidini (hareketini) yap.)",
+"Gehe unter das T-Shirt deines Partners und küsse seine/ihre Brust/Bauch in kompletter Dunkelheit. (Partnerinin tişörtünün altına gir ve tamamen karanlıkta onun göğsünü/karnını öp.)",
+"Sauge 20 Sekunden lang intensiv an den Lippen deines Partners, ohne ihn/sie zu beißen. (Partnerinin dudaklarını ısırmadan ama çok yoğun bir baskıyla emerek 20 saniye boyunca öp.)",
+"Stelle deinen Partner eine sehr versaute +18 Regel auf, an die er/sie sich halten muss, bis ihr ins Schlafzimmer geht. (Partnerine yatak odasına gidene kadar uymak zorunda olduğu +18 ve çok yaramaz bir kural koy.)",
+"Nimm die Hand deines Partners, führe sie in deine Hose/deinen Rock und lass ihn/sie deine empfindlichste Stelle berühren. (Partnerinin elini tut, kendi pantolonunun/eteğinin içine yönlendir ve en hassas noktana dokunmasını sağla.)"
+      // ... (Ateşli seviye için toplam 30 görev)
+    ]
+  },
+
+  /* ---------- STRAFEN (Cezalar) ---------- */
+  strafen: {
+    leicht: [
+     "Bereite deinem Partner in den nächsten 10 Minuten ein Getränk seiner Wahl zu und serviere es wie sein Sklave. (Partnerine sonraki 10 dakika boyunca istediği bir içeceği hazırla ve kölesiymiş gibi servis et.)",
+"Gib den Füßen deines Partners 3 Minuten lang eine sehr sorgfältige Massage. (Partnerinin ayaklarına 3 dakika boyunca çok özenli bir masaj yap.)",
+"Teile ein lustiges/süßes Foto, das dein Partner auswählt (oder gemacht hat), in deiner Social-Media-Story. (Sosyal medya hesabından partnerinin seçtiği (veya çektiği) komik/tatlı bir fotoğrafı hikayende paylaş.)",
+"Stelle dich vor deinen Partner und tanze einen lustigen Tanz (z. B. Ententanz oder Bauchtanz), um ihn/sie zum Lachen zu bringen. (Partnerinin karşısına geç ve komik bir dans (örneğin tavuk dansı veya oryantal) yaparak onu güldürmeye çalış.)",
+"Antworte in den nächsten 3 Runden auf jeden Satz deines Partners mit „Ja, mein Herr“ oder „Du hast recht, meine Königin/mein König“. (Sonraki 3 tur boyunca partnerinin her söylediği cümleye \"Evet efendim\" veya \"Haklısınız kraliçem/kralım\" diyerek yanıt ver.)",
+"Mache deinem Partner 1 Minute lang ununterbrochen ehrliche und übertriebene Komplimente. (Partnerine 1 dakika boyunca hiç durmadan, tamamen dürüst ve abartılı iltifatlar et.)",
+"Nimm deinen Partner auf den Rücken (Huckepack) und laufe 2 Runden durch das Zimmer. (Partnerini sırtına (piggyback) al ve oda içinde 2 tur attır.)",
+"Singe ein Lied, das dein Partner auswählt, wie beim Karaoke in der Mitte des Raums und versuche absichtlich schief zu singen. (Partnerinin seçeceği bir şarkıyı, odanın ortasında detone olmaya çalışarak karaoke gibi söyle.)",
+"Stimme zu, die Rechnung für das Restaurant oder die Aktivität beim nächsten Date zu übernehmen. (Partnerinin sonraki ilk buluşmada gitmek istediği restoranın veya aktivitenin hesabını ödemeyi kabul et.)",
+"Sei für die nächsten 5 Minuten das „Kuschelkissen“ deines Partners; lass dich so umarmen, wie er/sie möchte, und bewege dich nicht. (Partnerine sonraki 5 dakika boyunca \"sarılma yastığı\" ol; o nasıl isterse öyle sarıl ve kıpırdama.)"
+      // ... (Hafif seviye için toplam 10 ceza)
+    ],
+    mittel: [
+      "Ziehe zwei Kleidungsstücke aus, die dein Partner auswählt, und spiele den Rest des Spiels so weiter. (Üzerindeki kıyafetlerden partnerinin seçeceği iki tanesini çıkar ve oyunun kalanına öyle devam et.)",
+"Setze dich auf den Schoß deines Partners und stehe in den nächsten 2 Runden (einschließlich seines/ihres Zuges) nicht auf. (Partnerinin kucağına otur ve sonraki 2 tur boyunca (onun sırası dahil) kucağından hiç kalkma.)",
+"Verbinde deinem Partner die Augen und verwöhne eine von ihm/ihr gewählte Körperstelle 1 Minute lang nur mit deiner Zunge. (Partnerinin gözlerini bağla ve onun seçeceği bir vücut bölgesini (kulak, boyun, el vb.) 1 dakika boyunca sadece dilini kullanarak şımart.)",
+"Nimm das Handy deines Partners und schreibe an eine Person seiner/ihrer Wahl: „Heute Nacht werden verrückte Dinge passieren…“. (Partnerinin telefonunu al ve onun belirlediği bir kişiye (arkadaşı veya ortak bir tanıdık) \"Bu gece çok fena şeyler olacak...\" yazıp gönder.)",
+"Lege dich zwischen die Beine deines Partners, stütze deinen Kopf auf seine/ihre Knie und schaue ihm/ihr in die Augen, bis er/sie „Stopp“ sagt. (Partnerinin bacaklarının arasına yat ve o \"dur\" diyene kadar başını onun dizlerine yaslayarak gözlerinin içine bak.)",
+"Gib deinem Partner 15 Sekunden lang intensive und lautstarke Küsse durch die Kleidung auf eine Körperstelle seiner/ihrer Wahl. (Partnerinin kıyafetlerinin üzerinden, vücudunun istediği bir yerine 15 saniye boyunca çok yoğun ve sesli öpücükler kondur.)",
+"Gehe hinter deinen Partner, stecke deine Arme unter seine/ihre Kleidung und streichle 2 Minuten lang die Brust/den Bauch. (Partnerinin arkasına geç ve kollarını kıyafetinin içinden sokarak 2 dakika boyunca göğüs/karın bölgesini okşa.)",
+"Trinke das Getränk aus dem Glas deines Partners langsam mit den Lippen, ohne deine Hände zu benutzen – nur dein Partner hält das Glas. (Partnerinin bardağındaki içkiyi, elini hiç kullanmadan, sadece onun bardağı tutmasıyla dudaklarından yavaşça iç.)",
+"Gestehe deinem Partner ehrlich eine geheime Vorliebe im Bett, für die du dich am meisten schämst oder die du noch nie erzählt hast. (Partnerine, yatakta en çok utandığın veya daha önce hiç anlatmadığın gizli bir zevkini dürüstçe itiraf et.)",
+"Ziehe das Oberteil deines Partners komplett aus und sitze für den Rest des Spiels so, dass du seine/ihre Brust/Haut berührst. (Partnerinin üst kıyafetini tamamen çıkar ve oyunun kalanında onun göğsüne/tenine dokunarak otur.)"
+      // ... (Orta seviye için toplam 10 ceza)
+    ],
+    feurig: [
+      "Ziehe dich bis auf die Unterwäsche aus. Wenn du bereits in Unterwäsche bist, ziehe ein Unterwäscheteil aus. (Üzerinde sadece iç çamaşırların kalacak şekilde tamamen soyun. Eğer zaten bu durumdaysan, iç çamaşırlarından birini çıkar.)",
+"Umarme deinen Partner von hinten, stecke deine Hände in seine/ihre Unterwäsche und streichle seine/ihre empfindlichste Stelle, bis er/sie „Ok“ sagt (mindestens 1 Minute). (Partnerine arkadan sarıl, ellerini onun iç çamaşırının içine sok ve o \"tamam\" diyene kadar (en az 1 dakika) en hassas noktasını okşa.)",
+"Knie dich vor deinen Partner, öffne den Reißverschluss seiner/ihrer Hose/Rock, hauche 30 Sekunden lang heißen Atem darauf und berühre die Stelle sanft mit der Zunge. (Partnerinin önüne diz çök, pantolonunun/eteğinin fermuarını indir ve oraya 30 saniye boyunca sıcak nefesini üfleyerek dilinle küçük dokunuşlar yap.)",
+"Setze dich rittlings auf den Schoß deines Partners, drücke deine Hüften fest an seinen/ihren Intimbereich und küsst euch 1 Minute lang leidenschaftlich, während du auf die Lippen beißt. (Partnerinin kucağına yüzün ona dönük şekilde (Straddle) otur, kalçalarını onun özel bölgesine sertçe bastır ve dudaklarını ısırarak 1 dakika boyunca tutkulu bir şekilde öpüşün.)",
+"Verbinde deinem Partner die Augen, ziehe deine eigene Unterwäsche aus und führe seine/ihre Hände an die feuchteste/wärmste Stelle deines Körpers. (Partnerinin gözlerini bağla, kendi iç çamaşırını çıkar ve onun ellerini alarak vücudunun en ıslak/en sıcak yerine rehberlik et.)",
+"Gib deinem Partner 5 kräftige Klapse auf den Hintern – nicht so, dass es wehtut, aber laut genug, dass es im Raum schallt. (Partnerinin kalçasına, onun canını yakmayacak ama odada sesi yankılanacak şekilde 5 sert şaplak at.)",
+"Lass deinen Partner sich komplett ausziehen und erlaube ihm/ihr 1 Minute lang deinen Körper zu berühren, während du angezogen bleibst und nur zusiehst. (Partnerinin tamamen soyunmasını sağla ve sen giyinik bir şekilde onu sadece izleyerek 1 dakika boyunca vücuduna dokunmasına izin ver.)",
+"Flüstere deinem Partner den wildesten und obszönsten Fantasie-Befehl ins Ohr, den er/sie dir jetzt im Bett antun soll, und gehorche allem, was er/sie sagt. (Partnerinin kulağına, şu an onun sana yatakta yapmasını istediğin en vahşi ve en müstehcen fantezi komutunu ver ve o ne derse itaat et.)",
+"Befeuchte deinen eigenen Finger und fahre damit über die Lippen deines Partners und anschließend über die empfindlichsten +18 Stellen deines eigenen Körpers. (Kendi parmağını ıslat ve partnerinin dudaklarında, ardından da kendi vücudunun en hassas +18 bölgelerinde gezdir.)",
+"Sobald du diese Bestrafung ziehst, ist das Spiel vorbei: Nimm deinen Partner auf den Arm (oder an die Hand), bringt ihn/sie direkt ins Schlafzimmer und beginnt in der von ihm/ihr gewünschten Stellung Sex zu haben. (Bu cezayı çektiğin an oyun biter: Partnerini kucağına al (veya elinden tut) ve doğrudan yatak odasına götürerek onun istediği ilk pozisyonda sevişmeye başla.)"
+      // ... (Ateşli seviye için toplam 10 ceza)
+    ]
+  },
+
+  /* ---------- "ICH HABE NOCH NIE...?" (Daha Önce Hiç...?) ---------- */
+  never: {
+    leicht: [
+      "Ich habe noch nie jemanden beim ersten Date geküsst. (Daha önce hiç ilk buluşmada birini öpmedim.)",
+"Ich bin noch nie jemandem im Kinosaal näher gekommen. (Daha önce hiç sinema salonunda birisiyle yakınlaşmadım.)",
+"Ich habe noch nie mit jemandem geflirtet, nur um meinen Ex-Partner zu vergessen. (Daha önce hiç eski sevgilimi tamamen unutmak için başka biriyle flört etmedim.)",
+"Ich hatte noch nie einen Moment, in dem ich gespürt habe, dass mich jemand nackt fantasiert. (Daha önce hiç birinin beni çıplak hayal ettiğini hissettiğim bir an olmadı.)",
+"Ich war noch nie mutig genug, jemanden nach seiner Nummer zu fragen. (Daha önce hiç birinden numarasını isteyecek kadar cesur olmadım.)",
+"Ich habe noch nie einen Fake-Account auf Social Media erstellt, um jemanden zu gestalkt. (Daha önce hiç sosyal medyada sahte (fake) hesap açıp birini stalklamadım.)",
+"Ich habe mich noch nie wegen jemandem heimlich zurechtgemacht, weil ich von ihm/ihr beeindruckt war. (Daha önce hiç birinden etkilenip ona çaktırmadan üstüme başıma çeki düzen vermedim.)",
+"Ich habe noch nie im Internet nach der Sternzeichen-Kompatibilität von jemandem gesucht, den ich mag. (Daha önce hiç hoşlandığım kişinin burç uyumuna internetten bakmadım.)",
+"Ich habe noch nie stundenlang mit jemandem am Telefon gesprochen, nur weil seine/ihre Stimme so sexy war. (Daha önce hiç biriyle sadece sesi çok seksi olduğu için telefonda saatlerce konuşmadım.)",
+"Ich hatte noch nie einen peinlichen/lustigen Moment, in dem ich dachte, mich vor meinem Date blamiert zu haben. (Daha önce hiç flörtümün yanındayken rezil olduğumu düşündüğüm komik bir an yaşamadım.)",
+"Ich habe noch nie versucht, vor dem Spiegel sexy oder verführerische Posen einzunehmen. (Daha önce hiç ayna karşısında seksi/baştan çıkarıcı pozlar vermeyi denemedim.)",
+"Ich habe noch nie an einem Ort übertrieben gelacht, nur um die Aufmerksamkeit von jemandem am Nachbartisch zu erregen. (Daha önce hiç bir mekanda sadece karşı masadaki kişinin dikkatini çekmek için abartılı gülmedim.)",
+"Ich hatte noch nie das Gefühl, mich wegen des Dufts von jemandem sofort zu verlieben. (Daha önce hiç birinin kokusundan dolayı ona anında aşık olacak gibi hissetmedim.)",
+"Ich habe noch nie heimlich an der Kleidung meines Partners gerochen und sie mit nach Hause genommen. (Daha önce hiç sevgilimin kıyafetini gizlice koklayıp eve götürmedim.)",
+"Ich habe noch nie spontan eine Nachricht geschrieben, weil ich durch einen romantischen Film mitgerissen wurde. (Daha önce hiç romantik bir film izlerken gaza gelip mesaj atmadım.)",
+"Ich habe noch nie so getan, als hätte ich aus Versehen jemandes Hand gehalten, und sie dann absichtlich nicht losgelassen. (Daha önce hiç birinin elini yanlışlıkla tutmuş gibi yapıp bilerek bırakmadığım olmadı.)",
+"Ich habe noch nie einen Freund gebeten, mich anzurufen, um von einem Date zu flüchten. (Daha önce hiç bir buluşmadan kaçmak için arkadaşımdan beni aramasını istemedim.)",
+"Ich habe noch nie alleine im Fahrstuhl getanzt, ohne mich um die Kameras zu kümmern. (Daha önce hiç asansörde tek başımayken kameralara aldırmadan dans etmedim.)",
+"Ich habe noch nie beim Umarmen von jemandem seinen Duft eingeatmet und gedacht: „Er/Sie muss mir gehören“. (Daha önce hiç birine sarılırken kokusunu içime çekip \"bu benim olmalı\" demedim.)",
+"Ich hatte noch nie einen erotischen Traum im Schlaf, an den ich mich noch sehr klar erinnern kann. (Daha önce hiç uykumda çok net hatırladığım erotik bir rüya görmedim.)"
+      // ... (Hafif seviye için toplam 20 iddia)
+    ],
+    mittel: [
+      "Ich habe noch nie jemandem ein Foto geschickt, auf dem ich nur Unterwäsche trage. (Daha önce hiç birine üstümde sadece iç çamaşırı olan bir fotoğraf göndermedim.)",
+"Ich habe mich noch nie auf einer Party oder in einem Club auf der Toilette mit einem Fremden geküsst. (Daha önce hiç bir partide veya kulüpte tanımadığım biriyle tuvalette öpüşmedim.)",
+"Ich habe mich noch nie allein in der Dusche selbst befriedigt, während ich an jemanden gedacht habe. (Daha önce hiç duşta tek başımayken birini hayal edip kendimi tatmin etmedim.)",
+"Ich bin noch nie heimlich in einem Raum auf der Arbeit oder in der Schule jemandem näher gekommen. (Daha önce hiç iş yerinde veya okulda bir odada gizlice biriyle yakınlaşmadım.)",
+"Ich habe meinem Partner im Bett noch nie ein komplett gelogenes Kompliment gemacht. (Daha önce hiç yataktayken partnerime tamamen yalan olan bir iltifatta bulunmadım.)",
+"Ich habe noch nie jemandem schmutzige/obszöne Nachrichten (Sexting) geschickt. (Daha önce hiç birine tamamen \"kirli/müstehcen\" içerikli (Sexting) mesajlar atmadım.)",
+"Ich habe noch nie im Schlafzimmer eine Sprachaufnahme gemacht oder Fotos geschossen. (Daha önce hiç yatak odasında ses kaydı yapmadım veya fotoğraf çekmedim.)",
+"Ich habe noch nie einen pornografischen Film ganz alleine bis zum Ende angeschaut. (Daha önce hiç cinsel içerikli bir filmi (Pornografi) sonuna kadar tek başıma izlemedim.)",
+"Ich bin noch nie absichtlich ohne Unterwäsche zu einem Date gegangen. (Daha önce hiç bir buluşmaya bilerek iç çamaşırı giymeden gitmedim.)",
+"Ich habe noch nie davon fantasiert, dass mich jemand heimlich beim Sex oder beim Ausziehen beobachtet. (Daha önce hiç birinin beni sevişirken ya da soyunurken gizlice izlesini hayal etmedim.)",
+"Ich habe noch nie in einem Nachtclub extrem eng/reibungsvoll mit einem Fremden getanzt. (Daha önce hiç gece kulübünde bir yabancıyla aşırı sürtünmeli/yakın şekilde dans etmedim.)",
+"Ich hatte noch nie einen aufregenden Moment mit jemandem außerhalb des Schlafzimmers (Küchenzeile, Tisch etc.). (Daha önce hiç biriyle yatak odası dışında (mutfak tezgahı, masa vb.) heyecanlı bir an yaşamadım.)",
+"Ich habe noch nie Alkohol oder Essen vom Körper von jemandem abgeleckt. (Daha önce hiç birinin vücudundan alkol veya yiyecek bir şey yalamadım.)",
+"Ich habe noch nie einem Partner absichtlich wegetan (Beißen, Kratzen etc.). (Daha önce hiç bir partnerimin canını bilerek ( ısırmak, tırnaklamak vb.) acıtmadım.)",
+"Ich habe noch nie ein Reizwäsche-Outfit oder Kostüm gekauft. (Daha önce hiç bir fantezi kıyafeti veya kostümü satın almadım.)",
+"Ich habe noch nie die Nacht mit jemandem verbracht, nur weil ich eine rein physische Anziehung gespürt habe. (Daha önce hiç sadece fiziksel çekim hissettiğim için biriyle sabahı etmedim.)",
+"Ich habe noch nie die Augen geschlossen, weil es mich gestört hat, dass mir jemand beim Sex in die Augen sieht. (Daha önce hiç biriyle sevişirken gözlerinin içine bakmasından rahatsız olup gözlerimi kapatmadım.)",
+"Ich habe noch nie Gegenstände wie Handschellen, Tücher oder Augenbinden im Bett verwendet. (Daha önce hiç kelepçe, fular veya göz bağı gibi nesneleri yatakta kullanmadım.)",
+"Ich hatte noch nie einen One-Night-Stand an einem völlig fremden Ort. (Daha önce hiç tamamen yabancı bir yerde, bir gecelik bir ilişki (One-night stand) yaşamadım.)",
+"Ich habe noch nie Potenzmittel oder spezielle Massageöle ausprobiert. (Daha önce hiç cinsel güç artırıcı ürünler veya özel masaj yağları denemedim.)"
+      // ... (Orta seviye için toplam 20 iddia)
+    ],
+    feurig: [
+      "Ich habe noch nie auf der Rückbank eines Autos Sex gehabt. (Daha önce hiç bir arabada arka koltukta sevişmedim.)",
+"Ich habe noch nie komplett nackt im Meer, Pool oder Whirlpool mit jemandem Sex gehabt. (Daha önce hiç denizde, havuzda veya jakuzide birisiyle tamamen çıplak kalıp sevişmedim.)",
+"Ich musste im Bett noch nie einen Orgasmus vortäuschen. (Daha önce hiç yatakta orgazm taklidi yapmak zorunda kalmadım.)",
+"Ich habe noch nie aus Angst erwischt zu werden Sex gehabt, während meine Familie oder Mitbewohner im Nebenzimmer waren. (Daha önce hiç evde ailem veya ev arkadaşlarım yan odadayken yakalanma korkusuyla sevişmedim.)",
+"Ich hatte noch nie einen Partner, der von mir verlangt hat, völlig dominant zu sein (ihn/sie zu fesseln, zu führen). (Daha önce hiç bir partnerimin benden tamamen dominant olmamı (onu bağlamamı, yönetmemi) istemesiyle karşılaşmadım.)",
+"Ich habe noch nie an einem öffentlichen Ort im Freien (Park, Strand, Wald etc.) Sex gehabt. (Daha önce hiç halka açık, açık hava bir alanda (park, sahil, orman vb.) sevişmedim.)",
+"Ich bin noch nie am selben Tag zwei verschiedenen Personen körperlich nahe gekommen. (Daha önce hiç aynı gün içinde iki farklı kişiyle fiziksel olarak yakınlaşmadım.)",
+"Beim Dirty Talk im Bett ist mir noch nie ein sehr hartes/Schimpfwort herausgerutscht. (Daha önce hiç yatakta kirli konuşurken (Dirty talk) ağzımdan çok ağır/küfürlü bir kelime kaçırmadım.)",
+"Ich wurde noch nie von jemandem erwischt, während ich ein Sexspielzeug (Vibrator etc.) benutzt habe. (Daha önce hiç cinsel bir oyuncak (Vibratör vb.) kullanırken birine yakalanmadım.)",
+"Ich habe noch nie mit einem Partner komplett nackt ein Video im Bett aufgenommen. (Daha önce hiç bir partnerimle tamamen çıplak şekilde yatakta video kaydı almadım.)",
+"Ich habe noch nie ernsthaft über eine Fantasie mit mehreren Personen (Dreier/Gruppe) nachgedacht oder sie erlebt. (Daha önce hiç birden fazla kişinin dahil olduğu (Threesome/Group) bir fanteziyi ciddi ciddi düşünmedim veya yaşamadım.)",
+"Mir ist es beim Sex noch nie passiert, dass ich fast den falschen Namen meines Partners gesagt hätte. (Daha önce hiç sevişirken partnerimin adını yanlış söyleyecek gibi olup son anda toparlamadım.)",
+"Ich bin noch nie nur deshalb aufgewacht, weil ich mich so extrem erregt gefühlt habe, und bin über meinen Partner hergefallen. (Daha önce hiç uykumdan sadece çok azmış/tahrik olmuş hissettiğim için uyanıp partnerime saldırmadım.)",
+"Ich hatte noch nie einen lustigen Unfall beim Ausprobieren einer Stellung im Bett (aus dem Bett fallen, Leistenzerrung etc.). (Daha önce hiç yatakta bir pozisyonu denerken komik bir kaza (yataktan düşmek, kasık çekmesi vb.) yaşamadım.)",
+"Ich war noch nie schockiert darüber zu erfahren, dass ein Partner einen Fußfetisch hat. (Daha önce hiç bir partnerimin ayak fantezisi (foot fetish) olduğunu öğrenip şok olmadım.)",
+"Ich habe noch nie stundenlang unter der Dusche mit jemandem Sex gehabt, bis wir völlig durchnässt waren. (Daha önce hiç biriyle tamamen sırılsıklam olana kadar duşun altında saatlerce sevişmedim.)",
+"Ich hatte noch nie einen Orgasmus, während ich mich und meinen Partner vor dem Spiegel beobachtet habe. (Daha önce hiç ayna karşısında kendimi ve partnerimi izleyerek orgazm olmadım.)",
+"Ich habe direkt nach dem Sex mit jemandem noch nie gedacht: „Das war die schlimmste Erfahrung meines Lebens“. (Daha önce hiç biriyle seviştikten hemen sonra \"bu hayatımın en kötü deneyimiydi\" diye içimden geçirmedim.)",
+"Ich habe im Schlafzimmer noch nie völlig die Kontrolle verloren und so wild Sex gehabt, dass Spuren hinterlassen wurden. (Daha önce hiç yatak odasında tamamen kontrolü kaybedip vahşice (iz bırakacak kadar) sevişmedim.)",
+"Ich hatte noch nie eine Fantasie mit meinem jetzigen Partner, von der ich Angst hatte, dass er/sie mich für pervers hält, wenn ich sie erzähle. (Daha önce hiç şu anki partnerimle yapmayı hayal ettiğim, ama ona söylersem beni sapık sanmasından korktuğum bir fanteziye sahip olmadım.)"
+      // ... (Ateşli seviye için toplam 20 iddia)
+    ]
+  },
+
+  /* ---------- GEHEIMER FANTASIE-TEST (Gizli Fantezi Testi) ---------- */
+  /* Seviyesiz, tek liste - her madde ayrı bir "kart" olur */
+  fantasy: [
+    "Verbinden der Augen oder Fixieren der Hände (mit Tuch/Handschellen) eines Partners beim Sex. (Sevişirken taraflardan birinin gözlerinin bağlanması veya ellerinin (fular/kelepçe ile) sabitlenmesi.)",
+"Ein Partner übernimmt die komplette Kontrolle im Schlafzimmer, während der andere allen Befehlen gehorcht. (Bir tarafın tamamen yatak odasının hakimi olması, diğer tarafın ise onun tüm emirlerine itaat etmesi.)",
+"Rollenspiele in klassischen/speziellen Kostümen wie Sekretärin-Chef, Lehrer-Schüler, Krankenschwester-Patient oder Dienstmädchen. (Sekreter-Patron, Öğretmen-Öğrenci, Hemşire-Hasta veya Hizmetçi gibi klasik/özel kostümlerle rol yapmak.)",
+"In einer Bar/einem Café wie zwei Fremde flirten und anschließend ins Hotel/nach Hause gehen, um Sex zu haben. (Bir barda veya kafede birbirini hiç tanımayan iki yabancı gibi davranıp flörtleşmek ve ardından otele/eve gidip sevişmek.)",
+"Leichtes Schlagen auf den Hintern, Haare ziehen oder provokantes Beißen in den Hals-/Schulterbereich beim Sex. (Sevişirken kalçaya hafif şaplak atılması, saç çekilmesi veya boyun/omuz bölgesinin kışkırtıcı şekilde ısırılması.)",
+"Intim werden auf dem Vorder- oder Rücksitz eines Autos an einem sicheren, aber aufregenden Ort. (Güvenli ama dışarıda hissi veren bir yerde, arabanın ön veya arka koltuğunda yakınlaşmak.)",
+"Sex unter der Dusche, im Whirlpool oder komplett nackt im Pool/Meer. (Duşun altında, jakuzide veya tamamen çıplak şekilde havuzda/denizde sevişmek.)",
+"Sex vor einem großen Spiegel im Schlafzimmer oder Bad, während man sich gegenseitig beobachtet. (Yatağın karşısında veya banyoda büyük bir aynanın önünde, birbirini izleyerek sevişmek.)",
+"Den Alltag durchbrechen und spontanen Sex auf der Küchenzeile, dem Wohnzimmertisch oder im Flur haben. (Evin içindeki rutini kırıp mutfak tezgahında, salondaki masada veya koridorda ani bir birleşme yaşamak.)",
+"Sex mit der Angst erwischt zu werden – leise im Nebenzimmer, während Familie/Freunde da sind, oder auf dem Balkon/im Freien. (Evde aile/arkadaşlar varken yan odada aşırı sessiz olmaya çalışarak veya balkonda/açık havada yakalanma korkusuyla sevişmek.)",
+"Verwendung von obszönen, harten, verlangenfüllten und provokanten Wörtern/Sätzen beim Sex. (Sevişirken normalde söylenmeyecek kadar müstehcen, sert, arzulu ve kışkırtıcı kelimeler/cümleler kullanmak.)",
+"Tagsüber versaute (+18) Nachrichten oder nackte/halbnackte Fotos aneinander schicken. (Gün içinde birbirine tamamen +18, tahrik edici mesajlar veya çıplak/yarı çıplak fotoğraflar göndermek.)",
+"Schokoladensauce, Schlagsahne oder Erdbeeren auf den Körper des Partners geben und mit Zunge und Lippen ablecken. (Partnerin vücuduna çikolata sosu, krema veya çilek koyarak buraları dil ve dudaklarla temizlemek.)",
+"Einbinden von Vibratoren, ferngesteuertem Spielzeug oder Massageölen ins Vorspiel oder den Sex. (Ön sevişmeye veya birleşme anına vibratör, uzaktan kumandalı oyuncaklar veya masaj yağları dahil etmek.)",
+"Zusammen einen erotischen Film oder Pornofilm schauen, um sich vor dem Sex in Stimmung zu bringen. (Sevişmeye başlamadan önce ortamı ısıtmak için birlikte yetişkin içerikli (porno) veya yüksek erotizmli bir film izlemek.)",
+"Heiße Momente beim Sex aufzeichnen, die nur ihr beide anschaut und danach löscht. (Sevişirken sadece ikinizin izleyeceği ve sonra sileceğiniz ateşli anları telefona kaydetmek.)",
+"Die Haut stimulieren, indem man Eiswürfel oder warme Massagekerzen über den Körper gleiten lässt. (Vücutta buz küpleri veya sıcak masaj mumları gezdirerek teni uyarmanın sınırlarını zorlamak.)",
+"Einen Partner bis kurz vor den Orgasmus bringen, anhalten und dies mehrmals wiederholen, um die Lust zu steigern. (Taraflardan birini orgazm sınırına kadar getirip durdurmak ve bunu defalarca tekrarlayarak hazzı delirtici boyuta ulaştırmak.)",
+"High Heels, Strapsgürtel oder Netzstrümpfe beim Sex anlassen; Fußmassagen und -stimulation durchführen. (Sevişirken topuklu ayakkabıları, jartiyerleri veya file çorapları üstten hiç çıkarmamak; ayak masajı ve uyarımı yapmak.)",
+"Aufwachen, indem der Partner einen morgens sofort durch Oralsex oder direkten Sex weckt. (Partnerlerden birinin sabah gözünü açar açmaz, karşı tarafın onu oral yolla veya doğrudan sevişerek uyandırması.)",
+"Sehr langsamer und gefühlvoller Sex ohne Eile, mit durchgehendem Blickkontakt und synchronisiertem Atem. (Hiç acele etmeden, tamamen göz teması kurarak ve nefesleri eşitleyerek çok yavaş ve duygusal bir +18 deneyim yaşamak.)",
+"Alte oder entbehrliche Kleidung während des Sexes zerrütteln/zerreißen, um die Leidenschaft zu steigern. (Tutkunun dozunu artırmak için eski veya gözden çıkarılmış kıyafetleri sevişme esnasında yırtarak/kopararak çıkarmak.)",
+"Anstatt langer Vorbereitung direkt nach dem Betreten der Tür wilder 5-Minuten-Sex, ohne die Kleidung ganz auszuziehen. (Dakikalarca süren hazırlıklar yerine, kapıdan girer girmez kıyafetleri bile tam çıkarmadan 5 dakika içinde vahşice sevişmek.)",
+"Beim Sex über Fantasien sprechen, in denen eine dritte Person beteiligt ist, selbst wenn man es in der Realität nicht tut. (Gerçekte yapılmasa bile yatakta sevişirken \"üçüncü bir kişinin dahil olduğu\" fanteziler üzerine konuşmak/hikaye anlatmak.)",
+"Eine erotische Ganzkörpermassage (inklusive Intimbereich) völlig nackt mit aphrodisierenden Ölen durchführen. (Tamamen çıplak şekilde, afrodizyak etkili yağlarla tüm vücuda (özel bölgeler dahil) erotik masaj yapmak.)",
+"Einem Partner die Augen verbinden, ihn ins Bett legen und ihn raten lassen, welches Objekt/welche Körperstelle ihn berührt. (Partnerlerden birinin gözünü bağlayıp yatağa yatırmak ve vücuduna dokunan nesnenin/bölgenin ne olduğunu tahmin etmesini istemek.)",
+"Zum Abendessen ausgehen und dem Partner am Tisch zufuflüstern, dass man absichtlich keine Unterwäsche trägt. (Akşam dışarı yemeğe çıkarken partnerlerden birinin içine bilerek hiçbir şey giymemesi ve bunu diğerine masada fısıldaması.)",
+"Ausprobieren von mindestens 3 verschiedenen und anspruchsvollen Kamasutra-Stellungen in einer einzigen Sex-Session. (Tek bir sevişmede daha önce hiç denenmemiş en az 3 farklı ve zorlayıcı Kamasutra pozisyonunu denemek.)",
+"Während ein Partner duscht, kommt der andere hinein und sieht ihm/ihr einfach nur verführerisch zu. (Partnerlerden biri duş alırken diğerinin içeri girip hiçbir şey yapmadan sadece onu baştan çıkarıcı şekilde izlesi.)",
+"Intensiver Dirty Talk, bei dem der Partner besitzergreifend als „ungehorsamer Sklave“ angesprochen wird. (Kirli konuşmanın dozunu artırarak partneri yatakta tamamen sahiplenici ve \"yaramaz bir köle\" gibi konumlandırarak konuşmak.)"
+    // ... (toplam 30 kart olacak şekilde devam et)
+  ],
+
+  /* ---------- LIEBESWÜRFEL (Aşk Zarları) ---------- */
+  /* dicePart1 = 1. zarın eylem havuzu, dicePart2 = 2. zarın bölge/eylem havuzu.
+     Site rastgele birini dicePart1'den, birini dicePart2'den seçip birleştirir. */
+  dicePart1: {
+    leicht: [
+      "Berühre die Haut sanft mit deinen Lippen und gib einen kleinen Kuss. (Dudaklarını değdirip küçük bir buse kondur.)",
+"Lasse deine Fingerspitzen federleicht über die Stelle gleiten. (Parmak uçlarını tüy gibi hafifçe gezdir.)",
+"Flüstere einen süßen/flirtigen Satz, der deinen Partner zum Lächeln bringt. (Karşı tarafı gülümsetecek tatlı/flörtöz bir cümle söyle.)",
+"Komme ganz nah heran und puste langsam auf die Haut. (Çok yaklaşıp tenine yavaşça üfle.)",
+"Atme den Duft am Hals oder an den Haaren tief ein. (Boynundan veya saçından derin bir nefes çek.)",
+"Halte 30 Sekunden lang ununterbrochenen Blickkontakt ohne zu sprechen. (Hiç konuşmadan 30 saniye göz teması kur.)",
+"Mache kleine, entspannende Bewegungen, um die Muskeln zu lockern. (Kasları gevşetecek küçük ve rahatlatıcı hareketler uygula.)",
+"Fahre mit dem Finger darüber, als würdest du ein Bild zeichnen. (Sanki oraya resim çiziyormuş gibi parmağını yürüt.)",
+"Berühre die Stelle sanft, um ein kurzes Kichern zu entlocken. (Aşırıya kaçmadan, küçük kahkahalar attıracak şekilde dokun.)",
+"Nimm diese Stelle deines Partners und reibe sie an deiner Wange oder deinem Hals. (Partnerinin o bölgesini alıp kendi yanağına veya boynuna sürt.)",
+"Reibe deine Handflächen aneinander, um sie zu erwärmen, und drücke sie auf die Stelle. (Avuç içlerini birbirine sürterek ısıt ve o bölgeye bastır.)",
+"Gib 5 Sekunden lang ununterbrochen viele kleine Küsse auf diese Stelle. (O bölgeye hiç durmadan 5 saniye boyunca ardı ardına küçük öpücükler kondur.)"
+      // ... (Hafif seviye için 12 eylem)
+    ],
+    mittel: [
+      "Ein sanfter Bisstouch, der nicht wehtut, sondern nur einen Schauer erzeugt. (Can yakmayacak, sadece ürpertecek küçük bir diş dokunuşu.)",
+"Eine festere und aufregendere Massage, die die Grenzen austestet. (Sınırları zorlayan, daha sıkı ve heyecan verici bir masaj.)",
+"Erzähle mit lustvoller Stimme, was du mit dieser Stelle tun möchtest. (O bölgeye ne yapmak istediğini şehvetli bir sesle anlat.)",
+"Lasse einen Eiswürfel über die warme Haut gleiten, um einen Kontrast zu erzeugen. (Sıcak ten üzerinde buzu gezdirerek kontrast yarat.)",
+"Gib einen Klaps mit einer angenehmen, leicht feurigen Intensität. (Partnerinin hoşuna gidecek tatlı bir sertlikle vur.)",
+"Drücke einen Teil deines Körpers dagegen und bewege dich rhythmisch. (Kendi vücudunun bir parçasını oraya bastırarak ritmik hareket et.)",
+"Erzeuge mit den Lippen einen leichten Unterdruck auf der Haut (ohne Flecken zu machen). (Ten üzerinde küçük vakum etkileri yarat (İz bırakmamaya dikkat ederek).)",
+"Ziehe deine Fingernägel mit leichtem Druck über den Rücken oder das Bein. (Sırtında veya bacağında tırnak uçlarını hafif bir baskıyla aşağı indir.)",
+"Maximiere den Kontakt und die Spannung, während die Kleidung noch an ist. (Giysiler dururken teması ve gerilimi maksimuma çıkar.)",
+"Lasse eine Feder oder ein Seidentuch über diese Stelle gleiten. (Eğer odada varsa bir tüyü veya ipek bir fuları o bölgede gezdir.)",
+"Bitte deinen Partner, die Augen zu schließen, bevor du die Aktion ausführst. (Eylemi yapmadan önce partnerinin gözlerini kapatmasını iste.)",
+"Ziehe die Hand kurz vor der Berührung zurück, warte 5 Sekunden und berühre sie dann überraschend. (O bölgeye tam dokunacakken elini çek, 5 saniye bekle ve sonra aniden dokun.)"
+      // ... (Orta seviye için 12 eylem)
+    ],
+    feurig: [
+      "Sorge mit deiner Zunge für eine feuchte und intensive Stimulation. (Dilini aktif kullanarak ıslak ve yoğun bir uyarım sağla.)",
+"Befeuchte die Stelle zuerst mit der Zunge und hauche sofort heißen Atem darauf. (Önce orayı dilinle ıslat, ardından hemen sıcak nefesini üfle.)",
+"Entferne das Kleidungsstück, das diese Stelle bedeckt, vollständig (oder teilweise). (O bölgeye kapatan giysiyi tamamen (veya kısmen) üzerinden at.)",
+"Lecke getropften Alkohol, Schlagsahne oder Schokolade von der Stelle ab. (Oraya damlatılan içkiyi veya krema/çikolatayı yalayarak temizle.)",
+"Trage aphrodisierendes Öl auf oder fixiere diesen Bereich, sodass er bewegungsunfähig ist. (Afrodizyak bir yağ dök veya o bölgeyi hareket edemez hale getir.)",
+"Führe eine direkte +18 Intimstimulation oder Oralsex durch. (Doğrudan +18 odaklı birleşme veya oral uyarım hamlesi yap.)",
+"Gehe komplett unter die Kleidung und stimuliere die empfindlichsten Stellen. (Kıyafetlerin tamamen altına girerek en hassas noktaları uyar.)",
+"Fixiere deinen Partner auf dem Bett oder an der Wand und übernimm die komplette Kontrolle. (Partnerini yatağa veya duvara sabitleyerek kontrolü tamamen ele al.)",
+"Nutze diese Körperstelle deines Partners ganz nach deinen eigenen Wünschen. (Partnerinin o bölgesini kendi zevkine göre (Örn: Üzerine oturarak) yönlendir.)",
+"Lasse deinen Partner sich im Spiegel selbst beobachten, während du diese Aktion ausführst. (Bu eylemi yaparken partnerinin kendisini aynadan izlemesini sağla.)",
+"Führe die Aktion aus und stoppe abrupt kurz bevor dein Partner den Höhepunkt erreicht. (Eylemi o kişi tam doruğa ulaşacakken aniden durdur.)",
+"Setze die Aktion unter Wasser (in der Dusche) oder mit intensiver Feuchtigkeit fort. (Eylemi su altında (duşta) ya da yoğun bir ıslaklıkla devam ettir.)"
+      // ... (Ateşli seviye için 12 eylem)
+    ]
+  },
+  dicePart2: {
+    leicht: [
+      "Almanca bölge/eylem 1..."
+      // ... (Hafif seviye için istediğin kadar madde)
+    ],
+    mittel: [
+      "Almanca bölge/eylem 1..."
+    ],
+    feurig: [
+      "Almanca bölge/eylem 1..."
+    ]
+  }
+
+},
+
+  settings: {
+    emailjsPublicKey:"", emailjsServiceId:"", emailjsTemplateId:"",
+    aiApiKey:"", aiEndpoint:""
+  },
+  games: {
+    q36: [
+      "Wenn du jeden Menschen der Welt zum Essen einladen könntest, wen würdest du wählen? (Dünyada istediğin herkesi yemeğe davet edebilseydin, kimi seçerdin?)",
+      "Möchtest du berühmt sein? Auf welche Weise? (Ünlü olmak ister miydin? Nasıl?)",
+      "Bevor du jemanden anrufst, überlegst du dir manchmal, was du sagen willst? Warum? (Aramadan önce ne söyleyeceğini prova eder misin? Neden?)",
+      "Was wäre für dich ein „perfekter“ Tag? (Senin için mükemmel bir gün nasıl olurdu?)",
+      "Wann hast du zuletzt für dich selbst gesungen? Und für jemand anderen? (En son ne zaman kendine, ne zaman birine şarkı söyledin?)",
+      "Wenn du bis 90 leben und entweder den Verstand oder den Körper eines 30-Jährigen für die letzten 60 Jahre behalten könntest – was würdest du wählen? (90 yaşına kadar yaşasan, son 60 yıl için 30 yaşındaki zihni mi bedeni mi seçerdin?)",
+      "Hast du eine geheime Ahnung, wie du sterben wirst? (Nasıl öleceğine dair gizli bir tahminin var mı?)",
+      "Nenne drei Dinge, die du und dein Partner/deine Partnerin gemeinsam zu haben scheint. (Sen ve partnerinin ortak olduğunu düşündüğün üç şey söyle.)",
+      "Wofür in deinem Leben fühlst du dich am dankbarsten? (Hayatında en çok neye minnettarsın?)",
+      "Wenn du etwas daran ändern könntest, wie du aufgewachsen bist, was wäre das? (Büyürken bir şeyi değiştirebilseydin, ne olurdu?)",
+      "Erzähl deinem Partner in vier Minuten möglichst detailliert deine Lebensgeschichte. (Partnerine dört dakikada hayat hikayeni olabildiğince detaylı anlat.)",
+      "Wenn du morgen aufwachen und eine Fähigkeit oder Eigenschaft gewinnen könntest, welche wäre das? (Yarın uyanıp bir yetenek kazanabilseydin, hangisi olurdu?)",
+      "Wenn eine Kristallkugel dir die Wahrheit über dich, dein Leben oder die Zukunft sagen könnte, was würdest du wissen wollen? (Bir kristal küre sana gerçeği söyleseydi, ne öğrenmek isterdin?)",
+      "Gibt es etwas, wovon du schon lange träumst, es zu tun? Warum hast du es noch nicht getan? (Uzun zamandır yapmayı hayal ettiğin bir şey var mı? Neden yapmadın?)",
+      "Was ist die größte Errungenschaft in deinem Leben? (Hayatındaki en büyük başarın nedir?)",
+      "Was schätzt du am meisten an einer Freundschaft? (Bir arkadaşlıkta en çok neye değer verirsin?)",
+      "Was ist deine wertvollste Erinnerung? (En değerli anın nedir?)",
+      "Was ist deine schwierigste Erinnerung? (En zor anın nedir?)",
+      "Wenn du wüsstest, dass du in einem Jahr sterben würdest, würdest du etwas an deinem Leben ändern? (Bir yıl içinde öleceğini bilseydin, hayatında bir şey değiştirir miydin?)",
+      "Was bedeutet Freundschaft für dich? (Senin için arkadaşlık ne demek?)",
+      "Welche Rolle spielen Liebe und Zuneigung in deinem Leben? (Aşk ve sevgi hayatında nasıl bir rol oynuyor?)",
+      "Tauscht abwechselnd etwas Positives über den anderen aus – insgesamt fünf Dinge. (Sırayla birbiriniz hakkında toplam beş olumlu şey paylaşın.)",
+      "Wie herzlich ist deine Familie? Hattest du eine glücklichere Kindheit als die meisten? (Ailen ne kadar sıcak? Çoğu insandan daha mutlu bir çocukluğun oldu mu?)",
+      "Wie stehst du zu deiner Mutter? (Annenle ilişkin nasıl?)",
+      "Bildet gemeinsam Sätze mit „Wir“, z.B. „Wir sitzen beide hier und fühlen …“ (dreimal). (Birlikte “Biz” ile üç cümle kurun.)",
+      "Vervollständige: „Ich wünschte, ich hätte jemanden, mit dem ich …“ (Bu cümleyi tamamla: “Keşke ... birisi olsaydı”.)",
+      "Wenn ihr enge Freunde werden wollt, was sollte der andere über dich wissen? (Yakın olmak istiyorsanız, partnerin senin hakkında ne bilmeli?)",
+      "Sag deinem Partner ehrlich, was du an ihm/ihr magst. (Partnerine onda sevdiğin şeyleri tamamen dürüstçe söyle.)",
+      "Teile einen peinlichen Moment aus deinem Leben. (Hayatındaki utandırıcı bir anı paylaş.)",
+      "Wann hast du zuletzt vor jemandem geweint? Und alleine? (En son ne zaman birinin önünde, ne zaman yalnız ağladın?)",
+      "Sag deinem Partner etwas, das du bereits jetzt an ihm/ihr magst. (Partnerine onda şimdiden sevdiğin bir şeyi söyle.)",
+      "Worüber sollte man deiner Meinung nach nie Witze machen? (Sence hiç şaka konusu yapılmaması gereken bir şey var mı?)",
+      "Was würdest du am meisten bereuen, nicht gesagt zu haben, wenn du heute Abend sterben würdest? (Bu gece ölseydin, en çok neyi söylemediğine pişman olurdun?)",
+      "Dein Haus brennt. Nach deinen Liebsten und Haustieren hast du Zeit, einen letzten Gegenstand zu retten – welchen? (Evin yanıyor, sevdiklerinden sonra son bir eşya kurtarma şansın olsa hangisi olurdu?)",
+      "Von allen Menschen in deiner Familie, wessen Tod würde dich am meisten treffen? Warum? (Ailende kimin ölümü seni en çok üzerdi?)",
+      "Teile ein persönliches Problem und frage deinen Partner um Rat. (Kişisel bir sorununu paylaş ve partnerinden tavsiye iste.)"
+    ],
+    knowMe: [
+      "Was ist meine Lieblingsfarbe? (En sevdiğim renk nedir?)",
+      "Was bestelle ich am liebsten, wenn wir essen gehen? (Dışarı çıktığımızda en çok ne sipariş ederim?)",
+      "Wie heißt mein bester Freund/meine beste Freundin aus der Kindheit? (Çocukluk en iyi arkadaşımın adı nedir?)",
+      "Was ist mein größter Traum? (En büyük hayalim nedir?)",
+      "Worüber lache ich am meisten? (En çok neye gülerim?)",
+      "Was war unser erstes gemeinsames Gespräch? (İlk konuşmamız neydi?)",
+      "Was ist meine Lieblingsjahreszeit? (En sevdiğim mevsim nedir?)",
+      "Wovor habe ich am meisten Angst? (En çok neden korkarım?)",
+      "Was würde mich an einem freien Tag am glücklichsten machen? (Boş bir günde beni en mutlu eden şey ne olurdu?)",
+      "Welches Lied erinnert mich am meisten an dich? (Hangi şarkı bana seni hatırlatır?)",
+      "Was ist mein Lieblingsessen aus meiner Kindheit? (Çocukluğumdan en sevdiğim yemek nedir?)",
+      "Wie stelle ich mir unsere Zukunft in 10 Jahren vor? (10 yıl sonra geleceğimizi nasıl hayal ediyorum?)",
+      "Was war mein peinlichster Moment, den ich dir erzählt habe? (Sana anlattığım en utandırıcı anım neydi?)",
+      "Was mag ich an mir selbst am meisten? (Kendimde en çok neyi severim?)",
+      "Was ist mein größter Stressfaktor gerade? (Şu anki en büyük stres kaynağım nedir?)",
+      "Wenn ich einen Tag lang jemand anderes sein könnte, wer wäre das? (Bir gün başka biri olabilseydim, kim olurdum?)"
+    ],
+    dreamTrip: [
+      "In welches Land oder an welchen Ort würdet ihr zusammen reisen, wenn Geld keine Rolle spielt? (Para önemli olmasaydı, birlikte hangi ülkeye/yere giderdiniz?)",
+      "Womit reist ihr dorthin – Flugzeug, Zug, Auto oder Schiff? (Oraya nasıl giderdiniz?)",
+      "Was ist das Erste, was ihr dort zusammen macht? (Oraya varınca ilk yapacağınız şey ne olurdu?)",
+      "Was esst ihr am ersten Abend? (İlk akşam ne yerdiniz?)",
+      "Welches Abenteuer wagt ihr, das ihr euch sonst nie trauen würdet? (Normalde asla cesaret edemeyeceğiniz hangi maceraya atılırdınız?)",
+      "Wo genau übernachtet ihr – Strandhütte, Berghotel oder mitten in der Stadt? (Tam olarak nerede kalırdınız?)",
+      "Was bringt jeder von euch als Erinnerung mit nach Hause? (Her biriniz hatıra olarak ne getirirdiniz?)",
+      "Wie würdet ihr diese Reise in einem Wort beschreiben? (Bu seyahati tek kelimeyle nasıl tanımlarsınız?)"
+    ],
+    thisOrThat: [
+      "Berge oder Meer? (Dağ mı deniz mi?)",
+      "Morgenmensch oder Nachteule? (Sabah insanı mı gece kuşu mu?)",
+      "Süß oder herzhaft? (Tatlı mı tuzlu mu?)",
+      "Stadt oder Land? (Şehir mi köy mü?)",
+      "Buch oder Film? (Kitap mı film mi?)",
+      "Sommer oder Winter? (Yaz mı kış mı?)",
+      "Kaffee oder Tee? (Kahve mi çay mı?)",
+      "Zuhause bleiben oder ausgehen? (Evde kalmak mı dışarı çıkmak mı?)",
+      "Hund oder Katze? (Köpek mi kedi mi?)",
+      "Pizza oder Pasta? (Pizza mı makarna mı?)",
+      "Früh aufstehen oder ausschlafen? (Erken kalkmak mı geç kalkmak mı?)",
+      "Camping oder Hotel? (Kamp mı otel mi?)",
+      "Musik oder Stille? (Müzik mi sessizlik mi?)",
+      "Süßigkeiten oder Chips? (Tatlı mı cips mi?)",
+      "Wandern oder Schwimmen? (Yürüyüş mü yüzme mi?)",
+      "Serie bis zum Ende schauen oder pausieren? (Diziyi bitirene kadar izlemek mi ara vermek mi?)",
+      "Planen oder spontan sein? (Planlamak mı anlık davranmak mı?)",
+      "Frühstück oder Abendessen? (Kahvaltı mı akşam yemeği mi?)",
+      "Regen oder Sonne? (Yağmur mu güneş mi?)",
+      "Neue Orte entdecken oder Lieblingsorte wieder besuchen? (Yeni yerler keşfetmek mi sevilen yerlere tekrar gitmek mi?)"
+    ],
+    bucketList: [
+      "Zusammen einen Sonnenaufgang beobachten (Birlikte gün doğumunu izlemek)",
+      "Ein Wochenende ohne Handy verbringen (Telefonsuz bir hafta sonu geçirmek)",
+      "Gemeinsam ein neues Rezept kochen (Birlikte yeni bir tarif denemek)",
+      "Eine Stadt besuchen, in der noch keiner von uns war (İkimizin de gitmediği bir şehri ziyaret etmek)",
+      "Zusammen tanzen lernen (Birlikte dans öğrenmek)",
+      "Ein Picknick im Grünen machen (Doğada piknik yapmak)",
+      "Eine Nachtwanderung unternehmen (Gece yürüyüşüne çıkmak)",
+      "Zusammen ein Fotoalbum gestalten (Birlikte fotoğraf albümü hazırlamak)",
+      "Ein Konzert oder Festival besuchen (Konser ya da festivale gitmek)",
+      "Einen Kurztrip spontan planen (Spontane kısa bir seyahat planlamak)",
+      "Zusammen Rad fahren (Birlikte bisiklete binmek)",
+      "Ein Spieleabend mit Freunden organisieren (Arkadaşlarla oyun gecesi düzenlemek)",
+      "Zusammen etwas Neues lernen, z.B. eine Sprache (Birlikte yeni bir şey öğrenmek, örn. dil)",
+      "Eine Sternennacht beobachten (Yıldızlı bir geceyi izlemek)",
+      "Zusammen freiwillig helfen (Birlikte gönüllü çalışmak)",
+      "Ein gemeinsames Fitnessziel verfolgen (Ortak bir spor hedefi belirlemek)",
+      "Einen Ausflug in die Natur machen (Doğaya gezi yapmak)",
+      "Ein Museum oder eine Ausstellung besuchen (Müze ya da sergi gezmek)",
+      "Zusammen ein Lieblingslied spielen lernen (Birlikte bir şarkı çalmayı öğrenmek)",
+      "Einen besonderen Jahrestag planen (Özel bir yıldönümü planlamak)"
+    ]
+  }
+};
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) { localStorage.setItem(STORE_KEY, JSON.stringify(DEFAULT_DATA)); return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+    const parsed = JSON.parse(raw);
+    // merge in any new top-level sections added in later versions (e.g. "games")
+    Object.keys(DEFAULT_DATA).forEach(k=>{ if(!(k in parsed)) parsed[k] = JSON.parse(JSON.stringify(DEFAULT_DATA[k])); });
+    return parsed;
+  }catch(e){ console.error('Storage error', e); return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+}
+function saveData(){ localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
+let DATA = loadData();
+
+let planState = { datetime:null, selections:[] }; // {category, item}
+
+/* ---------- screen navigation with cute bunny page-transition ---------- */
+/* TODO(personal-photos): Sobald eigene Fotos verfügbar sind, können sie hier
+   z.B. als kleine Polaroids neben dem Hasen eingeblendet werden. */
+const BUNNY_SVG = `
+<svg class="bunny-img" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="82" rx="32" ry="8" fill="#f7a8bd" opacity="0.3"/>
+  <ellipse cx="15" cy="70" rx="9" ry="7" fill="#fff9fa" stroke="#e8a9bb" stroke-width="1.3"/>
+  <ellipse cx="14" cy="69" rx="5" ry="4" fill="#ffffff" opacity="0.6"/>
+  <ellipse cx="80" cy="78" rx="11" ry="9" fill="#ffe1ea" stroke="#e8a9bb" stroke-width="1.3"/>
+  <ellipse cx="79" cy="75" rx="6" ry="4" fill="#fff5f7" opacity="0.5"/>
+  <path d="M40 55 Q34 28 43 15 Q47 9 51 18 Q53 30 48 46 Z" fill="#fff5f7" stroke="#e8a9bb" stroke-width="1.5"/>
+  <path d="M70 55 Q77 27 68 14 Q64 8 60 17 Q58 29 62 46 Z" fill="#fff5f7" stroke="#e8a9bb" stroke-width="1.5"/>
+  <path d="M43 50 Q39 30 45 20 Q47 16 49 21 Q50 30 47 44 Z" fill="#ffc2d1"/>
+  <path d="M68 50 Q73 29 66 19 Q64 15 62 20 Q61 30 64 44 Z" fill="#ffc2d1"/>
+  <ellipse cx="58" cy="60" rx="27" ry="23" fill="#fffaf9" stroke="#e8a9bb" stroke-width="1.5"/>
+  <ellipse cx="49" cy="52" rx="14" ry="11" fill="#ffffff" opacity="0.55"/>
+  <ellipse cx="70" cy="68" rx="14" ry="10" fill="#ffdbe6" opacity="0.35"/>
+  <ellipse cx="58" cy="72" rx="12" ry="8" fill="#fffdfd" opacity="0.9"/>
+  <ellipse cx="38" cy="86" rx="7" ry="5" fill="#fff9fa" stroke="#e8a9bb" stroke-width="1.2"/>
+  <ellipse cx="62" cy="88" rx="7" ry="5" fill="#fff9fa" stroke="#e8a9bb" stroke-width="1.2"/>
+  <path d="M35 87 L36 90 M38 88 L38 91 M41 87 L42 90" stroke="#e8a9bb" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M59 89 L60 92 M62 90 L62 93 M65 89 L66 92" stroke="#e8a9bb" stroke-width="0.8" stroke-linecap="round"/>
+  <ellipse cx="43" cy="64" rx="4" ry="2.5" fill="#ffb3c6" opacity="0.7"/>
+  <ellipse cx="74" cy="64" rx="4" ry="2.5" fill="#ffb3c6" opacity="0.7"/>
+  <path d="M40 62 L28 60 M40 65 L27 66 M76 62 L88 60 M76 65 L89 66" stroke="#e8a9bb" stroke-width="0.8" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="50" cy="55" r="3.2" fill="#5c2a3a"/>
+  <circle cx="51" cy="53.7" r="0.9" fill="#ffffff"/>
+  <circle cx="67" cy="55" r="3.2" fill="#5c2a3a"/>
+  <circle cx="68" cy="53.7" r="0.9" fill="#ffffff"/>
+  <ellipse cx="58.5" cy="63" rx="3" ry="2" fill="#f492ab"/>
+  <path d="M55.5 65 Q58.5 68.5 61.5 65" stroke="#5c2a3a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  <path d="M58.5 65 L58.5 63" stroke="#5c2a3a" stroke-width="1" stroke-linecap="round"/>
+</svg>`;
+const HEART_SVG = `<svg viewBox="0 0 32 29" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;"><path d="M23.6 0c-3 0-5.6 1.6-7.6 5-2-3.4-4.6-5-7.6-5C3.9 0 0 3.7 0 8.6c0 6.2 6 11.3 15.1 19.1l0.9 0.8 0.9-0.8C26 19.9 32 14.8 32 8.6 32 3.7 28.1 0 23.6 0z" fill="none" stroke="#ff5d8f" stroke-width="1.6"/></svg>`;
+function playBunnyTransition(swapCallback){
+  const HOP_IN = 1100, KISS_PAUSE = 380, HOP_OUT = 1100, CLEANUP = 250;
+  const overlay = document.createElement('div');
+  overlay.className = 'bunny-transition';
+  overlay.innerHTML = `
+    <div class="heart-pop" id="bt-heart">${HEART_SVG}</div>
+    <div class="bunny-wrap" id="bt-bunny">${BUNNY_SVG}<span class="kiss-emoji">💋</span></div>`;
+  document.body.appendChild(overlay);
+  const bunny = overlay.querySelector('#bt-bunny');
+  const heart = overlay.querySelector('#bt-heart');
+
+  requestAnimationFrame(()=>requestAnimationFrame(()=>bunny.classList.add('phase-in')));
+
+  setTimeout(()=>{
+    // bunny reached the middle: pause and throw a kiss, empty heart appears
+    bunny.classList.add('kissing');
+    heart.classList.add('show');
+  }, HOP_IN);
+
+  setTimeout(()=>{
+    // heart grows and drifts away while the bunny hops out at the same speed
+    bunny.classList.remove('kissing');
+    bunny.classList.add('phase-out');
+    heart.classList.remove('show');
+    heart.classList.add('grow');
+    swapCallback();
+  }, HOP_IN + KISS_PAUSE);
+
+  setTimeout(()=>overlay.remove(), HOP_IN + KISS_PAUSE + HOP_OUT + CLEANUP);
+}
+function showScreen(id){
+  playBunnyTransition(()=>{
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  });
+}
+function closeOverlay(id){ document.getElementById(id).classList.remove('active'); }
+function openOverlay(id){ document.getElementById(id).classList.add('active'); }
+
+/* ---------- INTRO: falling flowers/hearts + dodging "Nein" button ---------- */
+const fallingEmojis = ['🌸','🌷','💗','💕','🌺','💐','❤️'];
+function spawnFalling(){
+  const el = document.createElement('div');
+  el.className='falling';
+  el.textContent = fallingEmojis[Math.floor(Math.random()*fallingEmojis.length)];
+  el.style.left = Math.random()*100+'vw';
+  const duration = 6+Math.random()*6;
+  el.style.animationDuration = duration+'s';
+  el.style.opacity = 0.6+Math.random()*0.4;
+  el.style.fontSize = (1.2+Math.random()*1.4)+'rem';
+  document.getElementById('falling-container').appendChild(el);
+  setTimeout(()=>el.remove(), duration*1000+200);
+}
+setInterval(spawnFalling, 260);
+
+function placeNoButtonInitial(){
+  const btn = document.getElementById('btn-no');
+  const yes = document.getElementById('btn-yes');
+  const yr = yes.getBoundingClientRect();
+  btn.style.top = yr.top+'px';
+  btn.style.left = (yr.right+26)+'px';
+}
+function dodgeNo(){
+  const btn = document.getElementById('btn-no');
+  const pad = 100;
+  const maxX = window.innerWidth - pad;
+  const maxY = window.innerHeight - pad;
+  // pick a corner-ish random spot, avoiding overlap with the yes button
+  let newX, newY, tries=0;
+  const yes = document.getElementById('btn-yes').getBoundingClientRect();
+  do{
+    newX = 20 + Math.random()*maxX;
+    newY = 20 + Math.random()*maxY;
+    tries++;
+  } while(tries<10 && Math.abs(newX-yes.left)<180 && Math.abs(newY-yes.top)<100);
+  btn.style.left = newX+'px';
+  btn.style.top = newY+'px';
+}
+let noSlowTimeout=null;
+function initNoButtonBehavior(){
+  const btn = document.getElementById('btn-no');
+  placeNoButtonInitial();
+  const evade = ()=>{ dodgeNo(); };
+  btn.addEventListener('mouseenter', evade);
+  btn.addEventListener('touchstart', (e)=>{ e.preventDefault(); evade(); }, {passive:false});
+  btn.addEventListener('click', (e)=>{ e.preventDefault(); evade(); });
+  window.addEventListener('resize', placeNoButtonInitial);
+}
+initNoButtonBehavior();
+
+/* ---------- navigation helpers ---------- */
+function goDateTime(){ showScreen('screen-datetime'); }
+function goMainMenu(){
+  const d = document.getElementById('inp-date').value;
+  const t = document.getElementById('inp-time').value;
+  if(d||t) planState.datetime = {date:d, time:t};
+  renderMainMenu();
+  showScreen('screen-menu');
+}
+
+/* ---------- main menu rendering ---------- */
+const MAIN_CATEGORIES = [
+  {key:'home', title:'Zuhause-Date', sub:'(Evde date)'},
+  {key:'city', title:'Stadtausflug & Date draußen', sub:'(Şehir gezisi & dışarıda date)'},
+  {key:'food', title:'Essen & Gourmet', sub:'(Yemek & Gurme)'}
+];
+function renderMainMenu(){
+  const grid = document.getElementById('main-category-grid');
+  grid.innerHTML='';
+  MAIN_CATEGORIES.forEach(c=>{
+    const div = document.createElement('div');
+    div.className='tile';
+    div.innerHTML = `<h3>${c.title}</h3><p>${c.sub}</p>`;
+    div.onclick = ()=>renderSubArea(c.key);
+    grid.appendChild(div);
+  });
+  updateTray();
+}
+
+function addSelection(category, item){
+  const exists = planState.selections.find(s=>s.category===category && s.item===item);
+  if(exists){ planState.selections = planState.selections.filter(s=>!(s.category===category && s.item===item)); }
+  else{ planState.selections.push({category, item}); }
+  updateTray();
+}
+function updateTray(){
+  const tray = document.getElementById('tray-text');
+  const btn = document.getElementById('btn-summary-next');
+  if(planState.selections.length===0){ tray.textContent='Noch keine Auswahl getroffen.'; btn.disabled=true; }
+  else{ tray.textContent = planState.selections.length+' Auswahl/en getroffen.'; btn.disabled=false; }
+}
+
+function renderSubArea(key){
+  const area = document.getElementById('sub-area');
+  area.innerHTML='';
+  if(key==='home') renderHomeSub(area);
+  if(key==='city') renderCitySub(area);
+  if(key==='food') renderFoodSub(area);
+  area.scrollIntoView({behavior:'smooth'});
+}
+
+const GROUP_TR = {
+  "Spieleabend":"Oyun Gecesi",
+  "Kino & Filmabend":"Sinema ve İzleme",
+  "Wellness & Entspannung":"Rahatlama & Wellness",
+  "Zuhause kochen":"Evde Yemek"
+};
+function renderHomeSub(area){
+  const wrap = document.createElement('div'); wrap.className='accordion';
+  Object.keys(DATA.home).forEach(group=>{
+    const item = document.createElement('div'); item.className='acc-item';
+    const head = document.createElement('div'); head.className='acc-head';
+    const trLabel = GROUP_TR[group] ? ` <small class="tr" style="display:inline;">(${GROUP_TR[group]})</small>` : '';
+    head.innerHTML = `<span>${group}${trLabel}</span><span>▾</span>`;
+    head.onclick = ()=>item.classList.toggle('open');
+    const body = document.createElement('div'); body.className='acc-body';
+    DATA.home[group].forEach(opt=>{
+      const lab = document.createElement('label'); lab.className='opt';
+      const checked = planState.selections.some(s=>s.category===group && s.item===opt);
+      lab.innerHTML = `<input type="checkbox" ${checked?'checked':''}> <span>${opt}</span>`;
+      lab.querySelector('input').onchange = ()=>addSelection(group, opt);
+      body.appendChild(lab);
+    });
+    item.appendChild(head); item.appendChild(body); wrap.appendChild(item);
+  });
+  area.appendChild(wrap);
+}
+
+function renderCitySub(area){
+  const title = document.createElement('h3'); title.textContent='Wohin möchtet ihr gehen?';
+  area.appendChild(title);
+  const titleTr = document.createElement('small'); titleTr.className='tr'; titleTr.style.display='block'; titleTr.style.marginBottom='10px'; titleTr.textContent='(Nereye gitmek istersiniz?)';
+  area.appendChild(titleTr);
+  const grid = document.createElement('div'); grid.className='grid';
+  Object.keys(DATA.cities).forEach(city=>{
+    const d = DATA.cities[city];
+    const div = document.createElement('div'); div.className='tile';
+    div.innerHTML = `<h3>${city}</h3><p>${d.dist} ab Mönchengladbach</p>`;
+    div.onclick = ()=>renderCityDetail(area, city);
+    grid.appendChild(div);
+  });
+  area.appendChild(grid);
+}
+function renderCityDetail(area, city){
+  const d = DATA.cities[city];
+  area.innerHTML='';
+  const back = document.createElement('button'); back.className='btn ghost'; back.textContent='← andere Stadt wählen';
+  back.onclick=()=>renderCitySub(area);
+  area.appendChild(back);
+  const h = document.createElement('h3'); h.textContent = city+' — '+d.dist; area.appendChild(h);
+  const sections = [
+    ['Romantische Route', 'Romantik rota', d.romantic],
+    ['Aktivitäten', 'Aktiviteler', d.activities],
+    ['Was essen', 'Ne yenir', d.food],
+    ['Unbedingt probieren', 'Denenmesi gerekenler', d.mustTry],
+    ['Versteckte Orte', 'Gizli kalmış yerler', d.hidden]
+  ];
+  const wrap = document.createElement('div'); wrap.className='accordion';
+  sections.forEach(([label, labelTr, list])=>{
+    const item = document.createElement('div'); item.className='acc-item';
+    const head = document.createElement('div'); head.className='acc-head';
+    head.innerHTML = `<span>${label} <small class="tr" style="display:inline;">(${labelTr})</small></span><span>▾</span>`;
+    head.onclick = ()=>item.classList.toggle('open');
+    const body = document.createElement('div'); body.className='acc-body';
+    (list||[]).forEach(opt=>{
+      const lab = document.createElement('label'); lab.className='opt';
+      const catKey = city+' · '+label;
+      const checked = planState.selections.some(s=>s.category===catKey && s.item===opt);
+      lab.innerHTML = `<input type="checkbox" ${checked?'checked':''}> <span>${opt}</span>`;
+      lab.querySelector('input').onchange = ()=>addSelection(catKey, opt);
+      body.appendChild(lab);
+    });
+    item.appendChild(head); item.appendChild(body); wrap.appendChild(item);
+  });
+  area.appendChild(wrap);
+}
+
+function renderFoodSub(area){
+  const title = document.createElement('h3'); title.textContent='In welcher Stadt möchtet ihr essen gehen?';
+  area.appendChild(title);
+  const titleTr = document.createElement('small'); titleTr.className='tr'; titleTr.style.display='block'; titleTr.style.marginBottom='10px'; titleTr.textContent='(Hangi şehirde yemek yemek istersiniz?)';
+  area.appendChild(titleTr);
+  const grid = document.createElement('div'); grid.className='grid';
+  Object.keys(DATA.cities).forEach(city=>{
+    const div = document.createElement('div'); div.className='tile';
+    div.innerHTML = `<h3>${city}</h3>`;
+    div.onclick = ()=>renderFoodConcepts(area, city);
+    grid.appendChild(div);
+  });
+  area.appendChild(grid);
+}
+const FOOD_TR = {
+  "Konzeptcafés":"Konsept kafeler",
+  "Weltküche":"Dünya mutfağı",
+  "Asiatische Küche":"Asya mutfağı",
+  "Türkische Küche":"Türk mutfağı",
+  "Süßes & Kaffee-Tour":"Tatlı & kahve avı"
+};
+function renderFoodConcepts(area, city){
+  area.innerHTML='';
+  const back = document.createElement('button'); back.className='btn ghost'; back.textContent='← andere Stadt wählen';
+  back.onclick=()=>renderFoodSub(area);
+  area.appendChild(back);
+  const h = document.createElement('h3'); h.textContent = 'Konzept in '+city; area.appendChild(h);
+  const hTr = document.createElement('small'); hTr.className='tr'; hTr.style.display='block'; hTr.style.marginBottom='14px'; hTr.textContent='(Konsept seçimi)';
+  area.appendChild(hTr);
+  const wrap = document.createElement('div'); wrap.className='accordion';
+  Object.keys(DATA.foodConcepts).forEach(concept=>{
+    const item = document.createElement('div'); item.className='acc-item';
+    const head = document.createElement('div'); head.className='acc-head';
+    const trLabel = FOOD_TR[concept] ? ` <small class="tr" style="display:inline;">(${FOOD_TR[concept]})</small>` : '';
+    head.innerHTML = `<span>${concept}${trLabel}</span><span>▾</span>`;
+    head.onclick = ()=>item.classList.toggle('open');
+    const body = document.createElement('div'); body.className='acc-body';
+    DATA.foodConcepts[concept].forEach(opt=>{
+      const lab = document.createElement('label'); lab.className='opt';
+      const catKey = city+' · '+concept;
+      const checked = planState.selections.some(s=>s.category===catKey && s.item===opt);
+      lab.innerHTML = `<input type="checkbox" ${checked?'checked':''}> <span>${opt}</span>`;
+      lab.querySelector('input').onchange = ()=>addSelection(catKey, opt);
+      body.appendChild(lab);
+    });
+    item.appendChild(head); item.appendChild(body); wrap.appendChild(item);
+  });
+  area.appendChild(wrap);
+}
+
+/* ---------- Emergency / Random / AI ---------- */
+function openEmergency(){ document.getElementById('emergency-result').innerHTML=''; openOverlay('overlay-emergency'); }
+function pickRandom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function randomHomeItem(){
+  const groups = Object.keys(DATA.home);
+  const g = pickRandom(groups);
+  return {category:g, item:pickRandom(DATA.home[g])};
+}
+function randomCityItem(){
+  const cities = Object.keys(DATA.cities);
+  const city = pickRandom(cities);
+  const d = DATA.cities[city];
+  const sections = [['Romantische Route',d.romantic],['Aktivitäten',d.activities],['Was essen',d.food]];
+  const [label,list] = pickRandom(sections.filter(s=>s[1] && s[1].length));
+  return {category:city+' · '+label, item:pickRandom(list)};
+}
+function generateEmergencyPlan(mood){
+  const items = [];
+  for(let i=0;i<3;i++){
+    items.push(Math.random()<0.5 ? randomHomeItem() : randomCityItem());
+  }
+  const result = document.getElementById('emergency-result');
+  result.innerHTML = `<h4>Plan (${mood}):</h4><ul>${items.map(i=>`<li><strong>${i.category}:</strong> ${i.item}</li>`).join('')}</ul>
+    <button class="btn" id="emg-accept">Diesen Plan übernehmen <small class="tr" style="display:block;font-weight:400;">(Bu planı kullan)</small></button>`;
+  document.getElementById('emg-accept').onclick = ()=>{
+    items.forEach(i=>{ if(!planState.selections.some(s=>s.category===i.category && s.item===i.item)) planState.selections.push(i); });
+    updateTray();
+    closeOverlay('overlay-emergency');
+  };
+}
+let lastRandomPlan = null;
+function doRandomPlan(){
+  const items = [];
+  for(let i=0;i<3;i++){
+    items.push(Math.random()<0.6 ? randomHomeItem() : randomCityItem());
+  }
+  lastRandomPlan = items;
+  document.getElementById('random-result').innerHTML = `<ul>${items.map(i=>`<li><strong>${i.category}:</strong> ${i.item}</li>`).join('')}</ul>`;
+  openOverlay('overlay-random');
+}
+function acceptRandomPlan(){
+  (lastRandomPlan||[]).forEach(i=>{ if(!planState.selections.some(s=>s.category===i.category && s.item===i.item)) planState.selections.push(i); });
+  updateTray();
+  closeOverlay('overlay-random');
+}
+
+function openAI(){ openOverlay('overlay-ai'); }
+async function sendAI(){
+  const input = document.getElementById('ai-input');
+  const text = input.value.trim();
+  if(!text) return;
+  const log = document.getElementById('ai-log');
+  log.innerHTML += `<p><strong>Du:</strong> ${escapeHtml(text)}</p>`;
+  input.value='';
+  if(!DATA.settings.aiApiKey || !DATA.settings.aiEndpoint){
+    log.innerHTML += `<p><strong>KI:</strong> (Kein API-Schlüssel hinterlegt. Bitte im Admin-Bereich unter "Einstellungen" einen Endpoint & Schlüssel eintragen, um echte KI-Antworten zu erhalten.)</p>`;
+    log.scrollTop = log.scrollHeight;
+    return;
+  }
+  log.innerHTML += `<p><em>KI denkt nach…</em></p>`;
+  try{
+    const res = await fetch(DATA.settings.aiEndpoint, {
+      method:'POST',
+      headers:{'Content-Type':'application/json', 'Authorization':'Bearer '+DATA.settings.aiApiKey},
+      body: JSON.stringify({ messages:[{role:'user', content:text}] })
+    });
+    const json = await res.json();
+    const reply = (json.reply || json.choices?.[0]?.message?.content || JSON.stringify(json));
+    log.innerHTML += `<p><strong>KI:</strong> ${escapeHtml(reply)}</p>`;
+  }catch(e){
+    log.innerHTML += `<p style="color:red;">Fehler bei der KI-Anfrage: ${escapeHtml(e.message)}</p>`;
+  }
+  log.scrollTop = log.scrollHeight;
+}
+function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str; return d.innerHTML; }
+
+/* ---------- summary & email ---------- */
+function goSummary(){
+  document.getElementById('sum-datetime').textContent = planState.datetime
+    ? `${planState.datetime.date||'—'} um ${planState.datetime.time||'—'}`
+    : '—';
+  const tbody = document.getElementById('sum-tbody');
+  tbody.innerHTML = planState.selections.map(s=>`<tr><td>${s.category}</td><td>${s.item}</td></tr>`).join('');
+  showScreen('screen-summary');
+}
+function buildSummaryText(){
+  let txt = 'Date-/Aktivitätsplan\n';
+  txt += 'Termin: '+(planState.datetime?`${planState.datetime.date} um ${planState.datetime.time}`:'—')+'\n\n';
+  planState.selections.forEach(s=>{ txt += `- ${s.category}: ${s.item}\n`; });
+  return txt;
+}
+async function tryEmailJS(subject, body){
+  const {emailjsPublicKey, emailjsServiceId, emailjsTemplateId} = DATA.settings;
+  if(!emailjsPublicKey || !emailjsServiceId || !emailjsTemplateId) return false;
+  try{
+    await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        service_id: emailjsServiceId, template_id: emailjsTemplateId, user_id: emailjsPublicKey,
+        template_params:{ to_email:'ugursezergokcek@gmail.com', subject, message: body }
+      })
+    });
+    return true;
+  }catch(e){ console.error('EmailJS error', e); return false; }
+}
+async function confirmSummary(){
+  const body = buildSummaryText();
+  const sent = await tryEmailJS('Euer Date-Plan', body);
+  if(!sent){
+    const mailto = `mailto:ugursezergokcek@gmail.com?subject=${encodeURIComponent('Euer Date-Plan')}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
+  }
+  showScreen('screen-final');
+}
+function restartAll(){
+  planState = {datetime:null, selections:[]};
+  document.getElementById('inp-date').value='';
+  document.getElementById('inp-time').value='';
+  showScreen('screen-intro');
+}
+
+/* ---------- +18 gate ---------- */
+const PLUS18_PASSWORD = 'YuhuiSezer2026';
+function openPlus18Gate(){ document.getElementById('plus18-pass').value=''; document.getElementById('plus18-error').style.display='none'; openOverlay('overlay-plus18-gate'); }
+function checkPlus18(){
+  const val = document.getElementById('plus18-pass').value;
+  if(val === PLUS18_PASSWORD){
+    closeOverlay('overlay-plus18-gate');
+    showScreen('screen-plus18-menu');
+  } else {
+    document.getElementById('plus18-error').style.display='block';
+  }
+}
+
+/* ---------- admin gate ---------- */
+const ADMIN_USER = 'SezerGoekcek';
+const ADMIN_PASS = 'Bjk-1903';
+function openAdminGate(){
+  document.getElementById('admin-user').value='';
+  document.getElementById('admin-pass').value='';
+  document.getElementById('admin-error').style.display='none';
+  openOverlay('overlay-admin-gate');
+}
+function checkAdmin(){
+  const u = document.getElementById('admin-user').value;
+  const p = document.getElementById('admin-pass').value;
+  if(u===ADMIN_USER && p===ADMIN_PASS){
+    closeOverlay('overlay-admin-gate');
+    renderAdmin();
+    showScreen('screen-admin');
+  } else {
+    document.getElementById('admin-error').style.display='block';
+  }
+}
+
+/* ---------- ADMIN PANEL ---------- */
+const ADMIN_TABS = [
+  {key:'home', label:'Zuhause-Menü (Ev menüsü)'},
+  {key:'cities', label:'Städte (Şehirler)'},
+  {key:'food', label:'Essen & Gourmet (Yemek & Gurme)'},
+  {key:'plus18', label:'+18 Inhalte (+18 içerikler)'},
+  {key:'games', label:'Paarspiele (Çift oyunları)'},
+  {key:'export', label:'💾 Exportieren (Dışa Aktar)'},
+  {key:'settings', label:'Einstellungen (Ayarlar)'}
+];
+let currentAdminTab='home';
+function renderAdmin(){
+  const tabsEl = document.getElementById('admin-tabs');
+  tabsEl.innerHTML='';
+  ADMIN_TABS.forEach(t=>{
+    const b=document.createElement('button');
+    b.textContent=t.label;
+    b.className = currentAdminTab===t.key?'active':'';
+    b.onclick=()=>{ currentAdminTab=t.key; renderAdmin(); };
+    tabsEl.appendChild(b);
+  });
+  const content = document.getElementById('admin-content');
+  content.innerHTML='';
+  if(currentAdminTab==='home') renderAdminHome(content);
+  if(currentAdminTab==='cities') renderAdminCities(content);
+  if(currentAdminTab==='food') renderAdminFood(content);
+  if(currentAdminTab==='plus18') renderAdminPlus18(content);
+  if(currentAdminTab==='games') renderAdminGames(content);
+  if(currentAdminTab==='export') renderAdminExport(content);
+  if(currentAdminTab==='settings') renderAdminSettings(content);
+}
+
+function adminListEditor(container, list, onAdd, onDelete, placeholder){
+  const wrap = document.createElement('div');
+  list.forEach((val, idx)=>{
+    const row = document.createElement('div'); row.className='list-row';
+    row.innerHTML = `<span>${escapeHtml(val)}</span><button>Löschen</button>`;
+    row.querySelector('button').onclick = ()=>{ onDelete(idx); renderAdmin(); };
+    wrap.appendChild(row);
+  });
+  const addRow = document.createElement('div'); addRow.style.display='flex'; addRow.style.gap='8px'; addRow.style.marginTop='10px';
+  const ta = document.createElement('textarea'); ta.rows=2; ta.placeholder = placeholder||'Neuen Eintrag hinzufügen…';
+  const btn = document.createElement('button'); btn.className='btn'; btn.style.padding='10px 18px'; btn.textContent='Hinzufügen';
+  btn.onclick = ()=>{ if(ta.value.trim()){ onAdd(ta.value.trim()); ta.value=''; renderAdmin(); } };
+  addRow.appendChild(ta); addRow.appendChild(btn);
+  wrap.appendChild(addRow);
+  container.appendChild(wrap);
+}
+
+function renderAdminHome(container){
+  Object.keys(DATA.home).forEach(group=>{
+    const h = document.createElement('h3'); h.textContent = group;
+    container.appendChild(h);
+    adminListEditor(container, DATA.home[group],
+      (val)=>{ DATA.home[group].push(val); saveData(); },
+      (idx)=>{ DATA.home[group].splice(idx,1); saveData(); }
+    );
+  });
+}
+
+function renderAdminCities(container){
+  const sel = document.createElement('select');
+  Object.keys(DATA.cities).forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); });
+  container.appendChild(sel);
+  const body = document.createElement('div'); body.style.marginTop='14px';
+  container.appendChild(body);
+  function renderCity(){
+    body.innerHTML='';
+    const city = sel.value;
+    const d = DATA.cities[city];
+    [['romantic','Romantische Route'],['activities','Aktivitäten'],['food','Was essen'],['mustTry','Unbedingt probieren'],['hidden','Versteckte Orte']].forEach(([key,label])=>{
+      const h = document.createElement('h4'); h.textContent=label; body.appendChild(h);
+      adminListEditor(body, d[key],
+        (val)=>{ d[key].push(val); saveData(); },
+        (idx)=>{ d[key].splice(idx,1); saveData(); }
+      );
+    });
+  }
+  sel.onchange = renderCity;
+  renderCity();
+}
+
+function renderAdminFood(container){
+  Object.keys(DATA.foodConcepts).forEach(concept=>{
+    const h = document.createElement('h3'); h.textContent = concept;
+    container.appendChild(h);
+    adminListEditor(container, DATA.foodConcepts[concept],
+      (val)=>{ DATA.foodConcepts[concept].push(val); saveData(); },
+      (idx)=>{ DATA.foodConcepts[concept].splice(idx,1); saveData(); }
+    );
+  });
+}
+
+function renderAdminPlus18(container){
+  const note = document.createElement('p');
+  note.className='empty-note';
+  note.textContent = 'Hier könnt ihr eure eigenen +18 Inhalte (Fragen, Aufgaben, Strafen, Fantasien, Würfel-Aktionen) für jede Stufe eintragen. Die Spiele-Engine zeigt automatisch nur an, was hier hinterlegt ist.';
+  container.appendChild(note);
+
+  const levels = ['leicht','mittel','feurig'];
+  function levelBlock(title, dataObj){
+    const h = document.createElement('h3'); h.textContent=title; container.appendChild(h);
+    levels.forEach(lvl=>{
+      const h2 = document.createElement('h4'); h2.textContent = lvl.charAt(0).toUpperCase()+lvl.slice(1); container.appendChild(h2);
+      adminListEditor(container, dataObj[lvl],
+        (val)=>{ dataObj[lvl].push(val); saveData(); },
+        (idx)=>{ dataObj[lvl].splice(idx,1); saveData(); }
+      );
+    });
+  }
+  levelBlock('Wahrheit-Fragen (Wahrheit oder Pflicht)', DATA.plus18.truth);
+  levelBlock('Pflicht-Aufgaben (Wahrheit oder Pflicht)', DATA.plus18.dare);
+  levelBlock('Strafen (Wahrheit oder Pflicht)', DATA.plus18.strafen);
+  levelBlock('„Ich hab noch nie…"-Karten', DATA.plus18.never);
+  levelBlock('Würfel — Teil 1 (Aktion)', DATA.plus18.dicePart1);
+  levelBlock('Würfel — Teil 2 (Körperstelle)', DATA.plus18.dicePart2);
+
+  const h3 = document.createElement('h3'); h3.textContent='Geheimer Fantasie-Test — Fantasien'; container.appendChild(h3);
+  adminListEditor(container, DATA.plus18.fantasy,
+    (val)=>{ DATA.plus18.fantasy.push(val); saveData(); },
+    (idx)=>{ DATA.plus18.fantasy.splice(idx,1); saveData(); }
+  );
+}
+
+function renderAdminGames(container){
+  const note = document.createElement('p'); note.className='empty-note';
+  note.textContent = 'Hier könnt ihr die Inhalte der Paarspiele (36 Fragen, Wie gut kennst du mich, Traumreise, Diese oder das, Bucket List) bearbeiten.';
+  container.appendChild(note);
+  const blocks = [
+    ['36 Fragen fürs Verlieben', 'q36'],
+    ['Wie gut kennst du mich?', 'knowMe'],
+    ['Traumreise-Planer (Schritte)', 'dreamTrip'],
+    ['Diese oder das?', 'thisOrThat'],
+    ['Gemeinsame Bucket List', 'bucketList']
+  ];
+  blocks.forEach(([label, key])=>{
+    const h = document.createElement('h3'); h.textContent = label; container.appendChild(h);
+    adminListEditor(container, DATA.games[key],
+      (val)=>{ DATA.games[key].push(val); saveData(); },
+      (idx)=>{ DATA.games[key].splice(idx,1); saveData(); }
+    );
+  });
+}
+
+function renderAdminExport(container){
+  const note = document.createElement('div');
+  note.className='empty-note';
+  note.innerHTML = `<strong>So macht ihr eure Inhalte für alle sichtbar (Herkes için kalıcı hale getirin):</strong><br>
+    1. Trage zuerst in den anderen Reitern (Ev menüsü, Şehirler, +18 içerikler, usw.) eure Inhalte ein.<br>
+    2. Klicke unten auf "In Zwischenablage kopieren".<br>
+    3. Öffne die Datei <code>index.html</code> in einem Texteditor, suche die Zeile <code>const DEFAULT_DATA = {</code>
+       und ersetze den kompletten Block von <code>const DEFAULT_DATA = {</code> bis zu seiner schließenden
+       <code>};</code> durch <code>const DEFAULT_DATA = </code> + den kopierten Text + <code>;</code><br>
+    4. Speichere die Datei und lade sie erneut auf GitHub hoch. Jetzt sehen alle Besucher (auf jedem Gerät) dieselben Inhalte.`;
+  container.appendChild(note);
+
+  const exportLabel = document.createElement('h3'); exportLabel.textContent='Aktuelle Daten (JSON)'; container.appendChild(exportLabel);
+  const ta = document.createElement('textarea');
+  ta.readOnly = true;
+  ta.rows = 16;
+  ta.style.fontFamily = 'monospace';
+  ta.style.fontSize = '.8rem';
+  ta.value = JSON.stringify(DATA, null, 2);
+  container.appendChild(ta);
+
+  const copyBtn = document.createElement('button');
+  copyBtn.className='btn'; copyBtn.style.marginTop='10px';
+  copyBtn.textContent='📋 In Zwischenablage kopieren (Panoya kopyala)';
+  copyBtn.onclick = async ()=>{
+    try{
+      await navigator.clipboard.writeText(ta.value);
+      copyBtn.textContent = '✅ Kopiert!';
+      setTimeout(()=>{ copyBtn.textContent='📋 In Zwischenablage kopieren (Panoya kopyala)'; }, 2000);
+    }catch(e){
+      ta.select();
+      document.execCommand('copy');
+      copyBtn.textContent = '✅ Kopiert!';
+      setTimeout(()=>{ copyBtn.textContent='📋 In Zwischenablage kopieren (Panoya kopyala)'; }, 2000);
+    }
+  };
+  container.appendChild(copyBtn);
+
+  const importLabel = document.createElement('h3'); importLabel.style.marginTop='30px';
+  importLabel.textContent='Daten importieren (Veri içe aktar)'; container.appendChild(importLabel);
+  const importNote = document.createElement('p'); importNote.className='empty-note';
+  importNote.textContent = 'Falls du JSON-Daten von einem anderen Gerät/Backup einfügen möchtest, füge sie hier ein und klicke auf "Importieren". Dies überschreibt die aktuell angezeigten (lokalen) Daten in diesem Browser.';
+  container.appendChild(importNote);
+  const importTa = document.createElement('textarea');
+  importTa.rows = 10;
+  importTa.style.fontFamily = 'monospace';
+  importTa.style.fontSize = '.8rem';
+  importTa.placeholder = '{ "home": {...}, "plus18": {...}, ... }';
+  container.appendChild(importTa);
+  const importBtn = document.createElement('button');
+  importBtn.className='btn secondary'; importBtn.style.marginTop='10px';
+  importBtn.textContent = '⬆️ Importieren (İçe aktar)';
+  importBtn.onclick = ()=>{
+    try{
+      const parsed = JSON.parse(importTa.value);
+      DATA = parsed;
+      saveData();
+      alert('Import erfolgreich! (İçe aktarma başarılı)');
+      renderAdmin();
+    }catch(e){
+      alert('Fehler: Ungültiges JSON-Format. (Hata: Geçersiz JSON formatı)');
+    }
+  };
+  container.appendChild(importBtn);
+}
+
+function renderAdminSettings(container){
+  const s = DATA.settings;
+  const fields = [
+    ['emailjsPublicKey','EmailJS Public Key'],
+    ['emailjsServiceId','EmailJS Service ID'],
+    ['emailjsTemplateId','EmailJS Template ID'],
+    ['aiApiKey','KI API-Schlüssel'],
+    ['aiEndpoint','KI API-Endpoint (URL)']
+  ];
+  fields.forEach(([key,label])=>{
+    const row = document.createElement('div'); row.style.marginBottom='14px';
+    row.innerHTML = `<label style="font-weight:700;display:block;margin-bottom:4px;">${label}</label>`;
+    const inp = document.createElement('input'); inp.type='text'; inp.value = s[key]||''; inp.style.cssText='width:100%;padding:10px;border-radius:10px;border:2px solid var(--gold);';
+    inp.onchange = ()=>{ s[key]=inp.value; saveData(); };
+    row.appendChild(inp);
+    container.appendChild(row);
+  });
+  const p = document.createElement('p'); p.style.color='var(--plum-soft)'; p.style.fontSize='.85rem';
+  p.textContent = 'Hinweis: EmailJS (emailjs.com) bietet einen kostenlosen Plan, mit dem diese Seite automatisch E-Mails ohne eigenen Server versenden kann. Ohne diese Angaben wird beim Bestätigen stattdessen ein vorausgefülltes E-Mail-Programm geöffnet.';
+  container.appendChild(p);
+}
+
+/* =========================================================================
+   +18 GAMES ENGINE
+   ========================================================================= */
+function openGame(key){
+  if(key==='truthdare') showScreen('screen-truthdare');
+  if(key==='never') showScreen('screen-never');
+  if(key==='fantasy'){ fantasyReset(); showScreen('screen-fantasy'); }
+  if(key==='dice') showScreen('screen-dice');
+}
+
+/* =========================================================================
+   PAARSPIELE (normale, nicht +18 Spiele)
+   ========================================================================= */
+function openGame2(key){
+  if(key==='q36') startCardGame('36 Fragen fürs Verlieben', DATA.games.q36);
+  if(key==='thisOrThat') startCardGame('Diese oder das?', shuffleCopy(DATA.games.thisOrThat));
+  if(key==='knowMe') startKnowMe();
+  if(key==='dreamTrip') startDreamTrip();
+  if(key==='bucketList') renderBucketList();
+}
+function shuffleCopy(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* generic card flow: used for 36 Fragen & Diese oder das */
+let cardGameList = []; let cardGameIdx = 0; let cardGameTitle = '';
+function startCardGame(title, list){
+  cardGameTitle = title; cardGameList = list; cardGameIdx = 0;
+  document.getElementById('cardgame-title').textContent = title;
+  showScreen('screen-cardgame');
+  cardGameRender();
+}
+function cardGameRender(){
+  const content = document.getElementById('cardgame-content');
+  const progress = document.getElementById('cardgame-progress');
+  if(cardGameList.length===0){ content.innerHTML = `<p class="empty-note">Noch keine Inhalte hinterlegt.</p>`; return; }
+  if(cardGameIdx >= cardGameList.length){
+    progress.textContent = 'Fertig! (Bitti!)';
+    content.innerHTML = `<p>Ihr habt alle Karten durchgespielt! 💕</p>`;
+    document.getElementById('cardgame-next').textContent = 'Neustart (Yeniden başla)';
+    document.getElementById('cardgame-next').onclick = ()=>startCardGame(cardGameTitle, cardGameTitle.includes('oder') ? shuffleCopy(DATA.games.thisOrThat) : DATA.games.q36);
+    return;
+  }
+  progress.textContent = `${cardGameIdx+1} / ${cardGameList.length}`;
+  content.innerHTML = `<p>${escapeHtml(cardGameList[cardGameIdx])}</p>`;
+  document.getElementById('cardgame-next').textContent = 'Weiter →';
+  document.getElementById('cardgame-next').onclick = cardGameNext;
+}
+function cardGameNext(){ cardGameIdx++; cardGameRender(); }
+
+/* Wie gut kennst du mich */
+let knowMeIdx=0, knowMeScore=0;
+function startKnowMe(){ knowMeIdx=0; knowMeScore=0; showScreen('screen-knowme'); knowMeRender(); }
+function knowMeRender(){
+  const list = DATA.games.knowMe;
+  const content = document.getElementById('knowme-content');
+  const progress = document.getElementById('knowme-progress');
+  const score = document.getElementById('knowme-score');
+  if(list.length===0){ content.innerHTML = `<p class="empty-note">Noch keine Fragen hinterlegt.</p>`; return; }
+  if(knowMeIdx >= list.length){
+    progress.textContent='Fertig! (Bitti!)';
+    content.innerHTML = `<p>Spiel beendet! 🎉</p>`;
+    score.textContent = `Ergebnis: ${knowMeScore} / ${list.length} richtig`;
+    return;
+  }
+  progress.textContent = `${knowMeIdx+1} / ${list.length}`;
+  content.innerHTML = `<p>${escapeHtml(list[knowMeIdx])}</p>`;
+  score.textContent = `Punkte bisher: ${knowMeScore}`;
+}
+function knowMeAnswer(correct){
+  if(correct) knowMeScore++;
+  knowMeIdx++;
+  knowMeRender();
+}
+
+/* Traumreise-Planer */
+let dreamTripIdx=0;
+function startDreamTrip(){ dreamTripIdx=0; showScreen('screen-dreamtrip'); dreamTripRender(); }
+function dreamTripRender(){
+  const list = DATA.games.dreamTrip;
+  const content = document.getElementById('dreamtrip-content');
+  const progress = document.getElementById('dreamtrip-progress');
+  if(list.length===0){ content.innerHTML = `<p class="empty-note">Noch keine Schritte hinterlegt.</p>`; return; }
+  if(dreamTripIdx >= list.length){
+    progress.textContent = 'Fertig! (Bitti!)';
+    content.innerHTML = `<p>Euer Traumurlaub steht! Vielleicht wird er ja eines Tages wahr. ✈️💕</p>`;
+    document.getElementById('dreamtrip-next').textContent = 'Neustart (Yeniden başla)';
+    document.getElementById('dreamtrip-next').onclick = startDreamTrip;
+    return;
+  }
+  progress.textContent = `Schritt ${dreamTripIdx+1} / ${list.length}`;
+  content.innerHTML = `<p>${escapeHtml(list[dreamTripIdx])}</p>`;
+  document.getElementById('dreamtrip-next').textContent = 'Weiter →';
+  document.getElementById('dreamtrip-next').onclick = dreamTripNext;
+}
+function dreamTripNext(){ dreamTripIdx++; dreamTripRender(); }
+
+/* Bucket List */
+let bucketSelected = new Set();
+function renderBucketList(){
+  showScreen('screen-bucketlist');
+  const container = document.getElementById('bucketlist-content');
+  container.innerHTML='';
+  DATA.games.bucketList.forEach((item, idx)=>{
+    const row = document.createElement('label'); row.className='opt';
+    row.innerHTML = `<input type="checkbox" ${bucketSelected.has(idx)?'checked':''}> <span>${escapeHtml(item)}</span>`;
+    row.querySelector('input').onchange = (e)=>{ if(e.target.checked) bucketSelected.add(idx); else bucketSelected.delete(idx); };
+    container.appendChild(row);
+  });
+}
+function bucketListAdd(){
+  const inp = document.getElementById('bucketlist-new');
+  if(inp.value.trim()){
+    DATA.games.bucketList.push(inp.value.trim());
+    saveData();
+    inp.value='';
+    renderBucketList();
+  }
+}
+
+/* --- Wahrheit oder Pflicht --- */
+let tdLevel = 'leicht';
+function tdSetLevel(lvl){ tdLevel = lvl; tdShowChoice(); }
+function tdShowChoice(){
+  document.getElementById('td-body').innerHTML = `
+    <p style="margin-top:10px;">Stufe: <strong>${tdLevel}</strong></p>
+    <div class="level-row">
+      <button class="btn secondary" onclick="tdShow('truth')">Wahrheit <small class="tr" style="display:block;font-weight:400;">(Doğruluk)</small></button>
+      <button class="btn secondary" onclick="tdShow('dare')">Pflicht <small class="tr" style="display:block;font-weight:400;">(Cesaret)</small></button>
+    </div>`;
+}
+function tdShow(type){
+  const pool = DATA.plus18[type][tdLevel] || [];
+  const body = document.getElementById('td-body');
+  if(pool.length===0){
+    body.innerHTML += `<p class="empty-note">Für diese Stufe wurden noch keine Inhalte im Admin-Bereich hinterlegt.</p>`;
+    return;
+  }
+  const q = pickRandom(pool);
+  body.innerHTML += `<div class="card" style="margin-top:16px;"><p>${escapeHtml(q)}</p>
+    <button class="btn secondary" onclick="tdPenalty()">Strafe akzeptieren (überspringen) <small class="tr" style="display:block;font-weight:400;">(Cezayı kabul et / atla)</small></button></div>`;
+}
+function tdPenalty(){
+  const pool = DATA.plus18.strafen[tdLevel] || [];
+  const body = document.getElementById('td-body');
+  if(pool.length===0){ body.innerHTML += `<p class="empty-note">Keine Strafen für diese Stufe hinterlegt.</p>`; return; }
+  const p = pickRandom(pool);
+  body.innerHTML += `<div class="card" style="margin-top:10px;background:#fff0f4;"><strong>Strafe:</strong> ${escapeHtml(p)}</div>`;
+}
+
+/* --- Ich hab noch nie --- */
+let neverLevel='leicht';
+function neverSetLevel(lvl){ neverLevel=lvl; neverNext(); }
+function neverNext(){
+  const pool = DATA.plus18.never[neverLevel] || [];
+  const body = document.getElementById('never-body');
+  if(pool.length===0){ body.innerHTML = `<p class="empty-note">Für diese Stufe wurden noch keine Karten hinterlegt.</p>`; return; }
+  const card = pickRandom(pool);
+  body.innerHTML = `<div class="card" style="margin:16px 0;"><p style="font-size:1.1rem;">${escapeHtml(card)}</p></div>
+    <div class="level-row">
+      <button class="btn secondary" onclick="neverNext()">Habe ich (trinke einen Schluck) → <small class="tr" style="display:block;font-weight:400;">(Yaptım – bir yudum iç)</small></button>
+      <button class="btn secondary" onclick="neverNext()">Habe ich nicht → <small class="tr" style="display:block;font-weight:400;">(Yapmadım)</small></button>
+    </div>`;
+}
+
+/* --- Geheimer Fantasie-Test --- */
+let fantasyPhase = 1; // 1 = Person A, 2 = Person B
+let fantasyAnswersA = {};
+let fantasyAnswersB = {};
+let fantasyIdx = 0;
+function fantasyReset(){
+  fantasyPhase=1; fantasyAnswersA={}; fantasyAnswersB={}; fantasyIdx=0;
+  fantasyRenderIntro();
+}
+function fantasyRenderIntro(){
+  const body = document.getElementById('fantasy-body');
+  if(DATA.plus18.fantasy.length===0){
+    body.innerHTML = `<p class="empty-note">Es wurden noch keine Fantasien im Admin-Bereich hinterlegt.</p>`;
+    return;
+  }
+  body.innerHTML = `<p>Person 1 beginnt und beantwortet jede Karte privat. Danach wird das Gerät an Person 2 weitergegeben.</p>
+    <button class="btn" onclick="fantasyStart()">Los geht's</button>`;
+}
+function fantasyStart(){ fantasyIdx=0; fantasyShowCard(); }
+function fantasyShowCard(){
+  const body = document.getElementById('fantasy-body');
+  const list = DATA.plus18.fantasy;
+  if(fantasyIdx >= list.length){ fantasyEndPhase(); return; }
+  const card = list[fantasyIdx];
+  body.innerHTML = `<p style="color:var(--plum-soft);">Person ${fantasyPhase} — Karte ${fantasyIdx+1}/${list.length}</p>
+    <div class="card"><p>${escapeHtml(card)}</p>
+      <div class="level-row">
+        <button class="btn secondary" onclick="fantasyAnswer('ja')">Ja <small class="tr" style="display:block;font-weight:400;">(Evet)</small></button>
+        <button class="btn secondary" onclick="fantasyAnswer('vielleicht')">Vielleicht <small class="tr" style="display:block;font-weight:400;">(Belki)</small></button>
+        <button class="btn secondary" onclick="fantasyAnswer('nein')">Nein <small class="tr" style="display:block;font-weight:400;">(Hayır)</small></button>
+      </div>
+    </div>`;
+}
+function fantasyAnswer(val){
+  const store = fantasyPhase===1 ? fantasyAnswersA : fantasyAnswersB;
+  store[fantasyIdx] = val;
+  fantasyIdx++;
+  fantasyShowCard();
+}
+function fantasyEndPhase(){
+  const body = document.getElementById('fantasy-body');
+  if(fantasyPhase===1){
+    body.innerHTML = `<p>Fertig, Person 1! Bitte gebt das Gerät nun an Person 2 weiter.</p>
+      <button class="btn" onclick="fantasyStartPhase2()">Weiter (Person 2)</button>`;
+  } else {
+    fantasyShowResults();
+  }
+}
+function fantasyStartPhase2(){ fantasyPhase=2; fantasyIdx=0; fantasyShowCard(); }
+async function fantasyShowResults(){
+  const body = document.getElementById('fantasy-body');
+  const list = DATA.plus18.fantasy;
+  const matches = [];
+  list.forEach((card, i)=>{
+    const a = fantasyAnswersA[i], b = fantasyAnswersB[i];
+    const ok = v => v==='ja' || v==='vielleicht';
+    if(ok(a) && ok(b)) matches.push(card);
+  });
+  if(matches.length===0){
+    body.innerHTML = `<h4>Eure Ergebnisse werden geladen…</h4>`;
+    setTimeout(()=>{ body.innerHTML = `<p>Diesmal gab es keine gemeinsamen Übereinstimmungen. Versucht es gerne erneut!</p>
+      <button class="btn ghost" onclick="fantasyReset()">Neu starten</button>`; }, 1200);
+  } else {
+    body.innerHTML = `<h4>Eure Ergebnisse werden geladen…</h4>`;
+    setTimeout(()=>{
+      body.innerHTML = `<h4>🎉 Eure gemeinsamen Fantasien:</h4><ul>${matches.map(m=>`<li>${escapeHtml(m)}</li>`).join('')}</ul>
+        <button class="btn ghost" onclick="fantasyReset()">Neu starten</button>`;
+    }, 1200);
+  }
+  // send results silently by email in the background, no on-screen confirmation
+  const text = 'Fantasie-Test Ergebnisse:\n' + matches.map(m=>'- '+m).join('\n');
+  tryEmailJS('Fantasie-Test Ergebnisse', text).catch(()=>{});
+}
+
+/* --- Liebeswürfel --- */
+let diceLevel='leicht';
+function diceSetLevel(lvl){ diceLevel=lvl; document.getElementById('dice-result').textContent=''; document.getElementById('die1').textContent='?'; document.getElementById('die2').textContent='?'; }
+function rollDice(){
+  const p1 = DATA.plus18.dicePart1[diceLevel]||[];
+  const p2 = DATA.plus18.dicePart2[diceLevel]||[];
+  if(p1.length===0 || p2.length===0){
+    document.getElementById('dice-result').innerHTML = `<span class="empty-note">Für diese Stufe wurden noch keine Würfel-Inhalte hinterlegt.</span>`;
+    return;
+  }
+  const d1 = document.getElementById('die1'), d2 = document.getElementById('die2');
+  d1.classList.add('rolling'); d2.classList.add('rolling');
+  let ticks=0;
+  const iv = setInterval(()=>{
+    d1.textContent = Math.ceil(Math.random()*12);
+    d2.textContent = Math.ceil(Math.random()*12);
+    ticks++;
+    if(ticks>10){
+      clearInterval(iv);
+      d1.classList.remove('rolling'); d2.classList.remove('rolling');
+      const a = pickRandom(p1), b = pickRandom(p2);
+      d1.textContent = a; d2.textContent = b;
+      // if the picked values happen to be numeric-looking short strings show them directly, else show 🎲
+      document.getElementById('dice-result').innerHTML = `<strong>${escapeHtml(a)}</strong> + <strong>${escapeHtml(b)}</strong>`;
+    }
+  }, 90);
+}
+
+/* ---------- init ---------- */
+renderMainMenu();
+</script>
+</body>
+</html>
