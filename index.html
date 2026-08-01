@@ -146,7 +146,7 @@ footer.nav-back{margin-top:24px;}
 <!-- ================= INTRO ================= -->
 <section id="screen-intro" class="screen active">
   <div id="falling-container"></div>
-  <h1 class="intro-title">Bereit für ein neues Date oder eine neue Aktivität? 💐💗<br><small class="tr">(Bereit für ein neues Date? Türkçe: Yeni bir randevuya ya da aktiviteye hazır mısın?)</small></h1>
+  <h1 class="intro-title">Bereit für ein neues Date oder eine neue Aktivität? 💐💗<br><small class="tr">(Yeni bir randevuya ya da aktiviteye hazır mısın?)</small></h1>
   <p class="intro-sub">Wählt eine Option:</p>
   <div class="choice-row">
     <button class="btn" id="btn-yes" onclick="goDateTime()">Ja 💖</button>
@@ -1945,7 +1945,8 @@ function rollDice(){
       clearInterval(iv);
       d1.classList.remove('rolling'); d2.classList.remove('rolling');
       const a = pickRandom(p1), b = pickRandom(p2);
-      d1.textContent = a; d2.textContent = b;
+      d1.textContent = Math.ceil(Math.random()*12);
+      d2.textContent = Math.ceil(Math.random()*12);
       // if the picked values happen to be numeric-looking short strings show them directly, else show 🎲
       document.getElementById('dice-result').innerHTML = `<strong>${escapeHtml(a)}</strong> + <strong>${escapeHtml(b)}</strong>`;
     }
